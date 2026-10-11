@@ -238,6 +238,21 @@ export async function initChefWidget() {
     } else if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
     if (entry.who === "me" && entry.image) { const pic = el("img", "chef-photo-preview"); pic.src = entry.image; pic.alt = ""; body.prepend(pic); }
     row.append(body);
+    if (entry.kind === "shop") {
+      const copy = el("button", "chef-chip chef-chip-copy", "📋 Скопировать список");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        const text = body.innerText.trim();
+        try { await navigator.clipboard.writeText(text); copy.textContent = "Скопировано ✓"; }
+        catch {
+          const range = document.createRange(); range.selectNodeContents(body);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          try { document.execCommand("copy"); copy.textContent = "Скопировано ✓"; } catch { copy.textContent = "Выделите и скопируйте текст"; }
+        }
+        setTimeout(() => { copy.textContent = "📋 Скопировать список"; }, 2500);
+      });
+      row.append(el("div", "chef-actions")).append(copy);
+    }
     const extra = el("div", "chef-actions");
     for (const item of entry.menu || []) {
       const b = el("button", "chef-chip chef-chip-menu", `Открыть «${item.name}»`);
@@ -337,7 +352,7 @@ export async function initChefWidget() {
       busy = false;
       ui.send.disabled = false;
     }
-    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [],
+    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [], kind: payload.action || null,
       links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text, recipe_id: answer.recipe_id, image_url: answer.image_url || null } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
