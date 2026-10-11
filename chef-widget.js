@@ -250,7 +250,26 @@ export async function initChefWidget() {
     } else if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
     if (entry.who === "me" && entry.image) { const pic = el("img", "chef-photo-preview"); pic.src = entry.image; pic.alt = ""; body.prepend(pic); }
     row.append(body);
-    if (entry.kind === "shop") {
+    const isList = entry.kind === "shop" && typeof entry.html === "string" && entry.html.includes("☐");
+    if (isList) {
+      // Tap a line to tick it off while shopping; the state survives reopening the chat.
+      body.addEventListener("click", event => {
+        if (event.target.closest("button")) return;
+        const text = body.innerText;
+        if (!text) return;
+        const range = document.caretRangeFromPoint?.(event.clientX, event.clientY);
+        const node = range?.startContainer;
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+        const line = node.textContent;
+        const mark = line.includes("☐") ? ["☐", "☑"] : line.includes("☑") ? ["☑", "☐"] : null;
+        if (!mark) return;
+        node.textContent = line.replace(mark[0], mark[1]);
+        entry.html = body.innerHTML;
+        persist();
+      });
+    }
+    if (isList) {
+      row.dataset.list = "1";
       const copy = el("button", "chef-chip chef-chip-copy", "📋 Скопировать список");
       copy.type = "button";
       copy.addEventListener("click", async () => {
