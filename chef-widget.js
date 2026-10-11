@@ -208,7 +208,7 @@ function build() {
       <button type="button" class="chef-voice-stop">Закончить разговор</button>
     </div>
     <form class="chef-form">
-      <textarea rows="1" maxlength="${MAX_INPUT}" placeholder="Ваш вопрос Шефу…" aria-label="Вопрос Шефу"></textarea>
+      <textarea rows="1" maxlength="${MAX_INPUT}" placeholder="Ваш вопрос Шефу…" aria-label="Вопрос Шефу" enterkeyhint="send" autocomplete="off" autocapitalize="sentences"></textarea>
       <button type="button" class="chef-photo" aria-label="Прислать фото продуктов" title="Фото холодильника или продуктов">📷</button>
       <input type="file" class="chef-file" accept="image/*" capture="environment" hidden>
       <button type="button" class="chef-mic" aria-label="Поговорить с Шефом голосом" title="Поговорить голосом" hidden>🎙</button>
