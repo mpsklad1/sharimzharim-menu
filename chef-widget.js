@@ -357,13 +357,16 @@ export async function initChefWidget() {
       body: JSON.stringify({ session_id: sessionId(), init_data: telegram?.initData || "", ...payload }),
     });
     try {
-      let response;
-      for (const delay of [0, 2000, 5000]) {
+      let response, data;
+      // Mobile networks drop requests mid-flight, and a bot restart answers 503 "restarting" for a few seconds:
+      // both are retried quietly instead of asking the visitor to resend.
+      for (const delay of [0, 2000, 5000, 6000]) {
         if (delay) await new Promise(r => setTimeout(r, delay));
-        try { response = await request(); break; }
-        catch (error) { if (abort.signal.aborted || delay === 5000) throw error; }
+        try { response = await request(); }
+        catch (error) { if (abort.signal.aborted || delay === 6000) throw error; continue; }
+        data = await response.json().catch(() => ({}));
+        if (!(response.status === 503 && data.error === "restarting") || delay === 6000) break;
       }
-      const data = await response.json().catch(() => ({}));
       answer = data.html ? data : { html: response.status === 429 ? "Слишком много вопросов подряд — подождите минутку." : "Связь с кухней потерялась. Попробуйте ещё раз." };
       if (typeof data.remaining === "number") ui.left.textContent = `Осталось вопросов сегодня: ${data.remaining}.`;
     } catch {
