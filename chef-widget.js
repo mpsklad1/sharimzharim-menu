@@ -107,7 +107,7 @@ function recipeCard(r, links) {
   card.append(el("h4", null, r.title));
   // The three facts people decide by, readable before the table.
   const facts = [r.time_min ? `⏱ ${r.time_min} мин` : "", r.kcal_per_portion ? `🔥 ~${r.kcal_per_portion} ккал` : "",
-                 r.cost ? `💸 ~${r.cost.min}–${r.cost.max} ₽` : ""].filter(Boolean);
+                 r.cost ? `💸 ~${r.cost.min}–${r.cost.max} ₽` : "", r.difficulty || ""].filter(Boolean);
   if (facts.length) {
     const strip = el("div", "chef-facts");
     for (const fact of facts) strip.append(el("span", null, fact));
@@ -124,8 +124,7 @@ function recipeCard(r, links) {
   }
   card.append(table);
   if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты в «${r.cost.store}»: ~${r.cost.min}–${r.cost.max} ₽ на ${r.cost.portions} порции`));
-  const meta = [r.time_min ? `⏱ ${r.time_min} мин` : "", r.difficulty || ""].filter(Boolean).join(" · ");
-  card.append(el("h5", null, `Приготовление${meta ? " — " + meta : ""}`));
+  card.append(el("h5", null, "Приготовление"));  // time and difficulty are in the facts strip
   const ol = el("ol");
   for (const step of r.steps || []) ol.append(el("li", null, step));
   card.append(ol);
