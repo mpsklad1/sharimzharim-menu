@@ -175,7 +175,10 @@ export async function initChefWidget() {
     for (const item of entry.menu || []) {
       const b = el("button", "chef-chip chef-chip-menu", `Открыть «${item.name}»`);
       b.type = "button";
-      b.addEventListener("click", () => { close(); window.dispatchEvent(new CustomEvent("sharim:open-product", { detail: { id: item.id } })); });
+      b.addEventListener("click", () => {
+        if (!window.sharimCanOpenProduct) { location.href = `${location.origin}/#product=${item.id}`; return; }
+        close(); window.dispatchEvent(new CustomEvent("sharim:open-product", { detail: { id: item.id } }));
+      });
       extra.append(b);
     }
     (entry.options || []).forEach((name, index) => {

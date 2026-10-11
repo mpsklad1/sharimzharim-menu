@@ -2,7 +2,7 @@ import { imageFor } from "./menu-data.js";
 import { MenuAccount, API_BASE } from "./account.js?v=20261008-password-auth";
 import { createAccountAuth } from "./auth-ui.js?v=20261008-password-auth";
 import { createReviews } from "./reviews.js?v=20261008-password-auth";
-import { initChefWidget } from "./chef-widget.js?v=20261011-abs";
+import { initChefWidget } from "./chef-widget.js?v=20261011-deeplink";
 
 // No separate local catalog: website and Mini App read the same database.
 let categories = [];
@@ -744,8 +744,19 @@ void loadCatalog();
 setInterval(()=>{if(!document.hidden&&!productDialog.open&&!reviewsDialog.open&&!cartDialog.open&&!builderDialog?.open)void loadCatalog(false);},60000);
 
 // Шарим-Шеф recommends menu items by id; open the same product sheet as a tap in the menu.
+window.sharimCanOpenProduct = true;
 window.addEventListener("sharim:open-product", event => {
   const id = Number(event.detail?.id);
   if (byId.has(id)) openProduct(id); else showToast("Это блюдо пока недоступно в меню");
 });
+// Arriving from a recipe page with #product=<id>: open that dish once the catalog is in.
+const wantedProduct = Number((location.hash.match(/^#product=(\d+)$/) || [])[1]);
+if (wantedProduct) {
+  const tryOpen = () => {
+    if (!byId.size) { setTimeout(tryOpen, 300); return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    if (byId.has(wantedProduct)) openProduct(wantedProduct);
+  };
+  tryOpen();
+}
 initChefWidget();
