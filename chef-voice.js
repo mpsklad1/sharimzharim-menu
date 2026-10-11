@@ -57,7 +57,7 @@ class BargeGuard {
 
 /**
  * cb: onPhase(phase) connecting|listening|thinking|speaking|ended, onLevel(rms),
- *     onUser(text), onChef(text, responseKey), onMenu(items), onEnd(reason)
+ *     onUser(text), onChef(text, responseKey), onMenu(items), onRecipe(recipe), onEnd(reason)
  */
 export class ChefVoice {
   constructor(api, cb) {
@@ -158,6 +158,9 @@ export class ChefVoice {
         return;
       case "chef.menu":
         this.cb.onMenu?.(ev.items || []);
+        return;
+      case "chef.recipe":
+        if (ev.recipe) this.cb.onRecipe?.(ev.recipe);
         return;
       case "chef.limit":
         this.endReason = "time";

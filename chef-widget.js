@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice2";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice3";
 
 const AVATAR = "./assets/mascot-head-256.webp";
 const MASCOT = "./assets/mascot-circle-320.webp";
@@ -268,6 +268,11 @@ export async function initChefWidget() {
         }
         live.entry.html = escapeHtml(text);
         bubble(live.entry, live.row);
+      },
+      onRecipe: recipe => {
+        if (live) { history.push(live.entry); persist(); live = null; }
+        const entry = { who: "chef", html: "", recipe, menu: [] };
+        history.push(entry); bubble(entry); persist();
       },
       onMenu: items => {
         const target = live || (live = { key: -1, entry: { who: "chef", html: "Вот что есть у нас в меню:", menu: [] } });
