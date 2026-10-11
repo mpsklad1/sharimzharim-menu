@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-sharetext";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-barge";
 
 const AVATAR = "./assets/mascot-head-256.webp";
 const MASCOT = "./assets/mascot-circle-320.webp";
@@ -127,7 +127,7 @@ function build() {
     <div class="chef-voice-stage" hidden>
       <div class="chef-voice-avatar"><span class="chef-voice-ring"></span><img src="${AVATAR}" alt="" width="120" height="120"></div>
       <strong class="chef-voice-status">Подключаюсь…</strong>
-      <small>Говорите — Шеф слушает. Перебить можно голосом.</small>
+      <small>Говорите — Шеф слушает. Перебить: скажите что-нибудь или нажмите на шефа.</small>
       <button type="button" class="chef-voice-stop">Закончить разговор</button>
     </div>
     <form class="chef-form">
@@ -161,7 +161,7 @@ export async function initChefWidget() {
   const persist = () => store.set("sessionStorage", LOG_KEY, JSON.stringify(history.slice(-30)));
   const scroll = () => { ui.log.scrollTop = ui.log.scrollHeight; };
 
-  function bubble(entry, existing) {
+  function bubble(entry, existing, before) {
     const row = existing || el("div", `chef-msg chef-${entry.who}`);
     row.replaceChildren();
     const body = el("div", "chef-text");
@@ -190,7 +190,7 @@ export async function initChefWidget() {
       extra.append(b);
     }
     if (extra.childElementCount) row.append(extra);
-    if (!existing) ui.log.append(row);
+    if (!existing) { if (before && before.parentNode === ui.log) ui.log.insertBefore(row, before); else ui.log.append(row); }
     scroll();
     return row;
   }
@@ -315,7 +315,15 @@ export async function initChefWidget() {
         if (phase === "listening" && live) { history.push(live.entry); persist(); live = null; }
       },
       onLevel: rms => { ui.ring.style.transform = `scale(${1 + Math.min(rms * 6, 0.45)})`; },
-      onUser: text => { const entry = { who: "me", text: `🎙 ${text}` }; history.push(entry); bubble(entry); persist(); },
+      // Transcription of the user's words often arrives after the chef has started answering:
+      // keep the conversation order by placing it above the chef's live bubble.
+      onUser: text => {
+        const entry = { who: "me", text: `🎙 ${text}` };
+        if (live) { const at = history.indexOf(live.entry); at >= 0 ? history.splice(at, 0, entry) : history.push(entry); }
+        else history.push(entry);
+        bubble(entry, null, live?.row);
+        persist();
+      },
       onChef: (text, key) => {
         if (!live || live.key !== key) {
           if (live) { history.push(live.entry); persist(); }
@@ -350,6 +358,7 @@ export async function initChefWidget() {
     ui.mic.hidden = false;
     ui.mic.addEventListener("click", startVoice);
     ui.stop.addEventListener("click", () => voice?.stop());
+    ui.stage.querySelector(".chef-voice-avatar").addEventListener("click", () => { if (voice?.interruptNow()) ui.stageStatus.textContent = "Слушаю…"; });
   }
 
   function close() {

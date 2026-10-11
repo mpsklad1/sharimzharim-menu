@@ -62,7 +62,7 @@ body.modal-open .chef-panel { display: none; }
 .chef-voice-stage[hidden] { display: none; }
 .chef-voice-stage small { color: var(--muted); font-size: 12px; }
 .chef-voice-status { font-size: 16px; }
-.chef-voice-avatar { position: relative; width: 104px; height: 104px; }
+.chef-voice-avatar { position: relative; width: 104px; height: 104px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chef-voice-avatar img { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--red); background: var(--white); object-fit: cover; object-position: 50% 30%; }
 .chef-voice-ring { position: absolute; inset: -8px; border-radius: 50%; background: color-mix(in srgb, var(--red) 22%, transparent); transition: transform .08s linear; }
 .chef-voice-stage[data-phase="speaking"] .chef-voice-avatar img { animation: chef-talk .5s ease-in-out infinite alternate; }

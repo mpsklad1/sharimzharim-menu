@@ -44,13 +44,14 @@ function int16FromBase64(b64) {
   return new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));
 }
 
-// "Loud AND long enough" — tells a deliberate interruption from a short noise of any volume.
+// "Loud AND long enough" — tells a deliberate interruption from a short noise. Thresholds are low on
+// purpose: iOS echo cancellation in Telegram also damps the user's own voice while the chef plays.
 class BargeGuard {
   voicedMs = 0;
   push(rms, frameMs) {
-    if (rms >= 0.055) this.voicedMs += frameMs;
-    else this.voicedMs = Math.max(0, this.voicedMs - frameMs * 2);
-    return this.voicedMs >= 400;
+    if (rms >= 0.03) this.voicedMs += frameMs;
+    else this.voicedMs = Math.max(0, this.voicedMs - frameMs);
+    return this.voicedMs >= 220;
   }
   reset() { this.voicedMs = 0; }
 }
@@ -216,6 +217,18 @@ export class ChefVoice {
       this.scheduled = this.scheduled.filter(s => s !== src);
       if (!this.stopped && !this.scheduled.length && !this.responseActive && this.phase === "speaking") this.setPhase("listening");
     };
+  }
+
+  /** User tapped the chef: cut the answer right now, no matter what the microphone hears. */
+  interruptNow() {
+    if (this.stopped) return false;
+    const wasBusy = this.phase === "speaking" || this.phase === "thinking";
+    if (this.responseActive) this.send({ type: "response.cancel" });
+    this.interrupt();
+    this.responseActive = false;
+    this.bargeOpen = true;
+    this.setPhase("listening");
+    return wasBusy;
   }
 
   /** Stop playback and tell the model how much of its answer was actually heard. */
