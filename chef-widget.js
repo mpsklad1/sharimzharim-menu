@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice3";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-share";
 
 const AVATAR = "./assets/mascot-head-256.webp";
 const MASCOT = "./assets/mascot-circle-320.webp";
@@ -11,12 +11,7 @@ const MAX_INPUT = 500;
 const SESSION_KEY = "sharim-chef-session";
 const LOG_KEY = "sharim-chef-log";
 const HINT_KEY = "sharim-chef-hint";
-const SUGGESTIONS = [
-  "Что приготовить из курицы и риса?",
-  "Завтрак на двоих до 800 ₽ за 20 минут",
-  "Сколько калорий в шаверме?",
-  "Хочу что-то сытное, но не готовить",
-];
+const FALLBACK_SUGGESTIONS = ["Что приготовить из курицы и риса?", "Завтрак на двоих без яиц", "Сколько калорий в шаверме?", "Хочу что-то сытное, но не готовить"];
 
 const telegram = window.Telegram?.WebApp;
 const store = {
@@ -59,7 +54,19 @@ function sanitize(html) {
 }
 
 // Structured recipe → real table (ingredients for 1 and 2 portions), cost, steps, calories.
-function recipeCard(r) {
+async function shareRecipe(links, title) {
+  const text = `${title} — рецепт от Шарим-Шефа #ШаримЖарим`;
+  if (telegram?.openTelegramLink && telegram.initData) {
+    telegram.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url: links.tg_url, text })}`);
+    return "tg";
+  }
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url: links.share_url }); return "shared"; } catch { return "cancel"; }
+  }
+  try { await navigator.clipboard.writeText(links.share_url); return "copied"; } catch { return "fail"; }
+}
+
+function recipeCard(r, links) {
   const card = el("div", "chef-recipe");
   card.append(el("h4", null, r.title));
   const table = el("table", "chef-table");
@@ -80,6 +87,16 @@ function recipeCard(r) {
   card.append(ol);
   if (r.kcal_per_portion) card.append(el("p", "chef-recipe-line", `🔥 ~${r.kcal_per_portion} ккал на порцию`));
   card.append(el("p", "chef-recipe-note", "Цена и калории — примерная оценка. При аллергии проверяйте состав."));
+  if (links?.share_url) {
+    const share = el("button", "chef-share", "Поделиться рецептом");
+    share.type = "button";
+    share.addEventListener("click", async () => {
+      const result = await shareRecipe(links, r.title);
+      if (result === "copied") { share.textContent = "Ссылка скопирована ✓"; setTimeout(() => { share.textContent = "Поделиться рецептом"; }, 2500); }
+      if (result === "fail") window.prompt("Скопируйте ссылку на рецепт:", links.share_url);
+    });
+    card.append(share);
+  }
   return card;
 }
 
@@ -150,7 +167,7 @@ export async function initChefWidget() {
     const body = el("div", "chef-text");
     if (entry.who === "chef" && entry.recipe) {
       if (entry.intro) body.append(sanitize(entry.intro));
-      body.append(recipeCard(entry.recipe));
+      body.append(recipeCard(entry.recipe, entry.links));
     } else if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
     row.append(body);
     const extra = el("div", "chef-actions");
@@ -160,6 +177,12 @@ export async function initChefWidget() {
       b.addEventListener("click", () => { close(); window.dispatchEvent(new CustomEvent("sharim:open-product", { detail: { id: item.id } })); });
       extra.append(b);
     }
+    (entry.options || []).forEach((name, index) => {
+      const b = el("button", "chef-chip chef-chip-option", `${index + 1}. ${name}`);
+      b.type = "button";
+      b.addEventListener("click", () => ask({ pick: index }, `Рецепт: ${name}`));
+      extra.append(b);
+    });
     for (const action of entry.buttons || []) {
       const b = el("button", "chef-chip", action.text);
       b.type = "button";
@@ -175,7 +198,7 @@ export async function initChefWidget() {
   function greet() {
     bubble({ who: "chef", html: "Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." });
     const chips = el("div", "chef-actions chef-suggest");
-    for (const text of SUGGESTIONS) {
+    for (const text of (status.suggestions || FALLBACK_SUGGESTIONS)) {
       const b = el("button", "chef-chip", text);
       b.type = "button";
       b.addEventListener("click", () => { chips.remove(); ask({ message: text }, text); });
@@ -214,7 +237,8 @@ export async function initChefWidget() {
       busy = false;
       ui.send.disabled = false;
     }
-    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null };
+    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [],
+      links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
   }
@@ -269,9 +293,9 @@ export async function initChefWidget() {
         live.entry.html = escapeHtml(text);
         bubble(live.entry, live.row);
       },
-      onRecipe: recipe => {
+      onRecipe: (recipe, links) => {
         if (live) { history.push(live.entry); persist(); live = null; }
-        const entry = { who: "chef", html: "", recipe, menu: [] };
+        const entry = { who: "chef", html: "", recipe, menu: [], links };
         history.push(entry); bubble(entry); persist();
       },
       onMenu: items => {

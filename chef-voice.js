@@ -160,7 +160,7 @@ export class ChefVoice {
         this.cb.onMenu?.(ev.items || []);
         return;
       case "chef.recipe":
-        if (ev.recipe) this.cb.onRecipe?.(ev.recipe);
+        if (ev.recipe) this.cb.onRecipe?.(ev.recipe, ev.share_url ? { share_url: ev.share_url, tg_url: ev.tg_url } : null);
         return;
       case "chef.limit":
         this.endReason = "time";
