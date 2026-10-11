@@ -219,6 +219,8 @@ export async function initChefWidget() {
 
   const ui = build();
   document.body.classList.add("chef-ready");
+  const entry = document.getElementById("chef-entry");
+  if (entry) { entry.hidden = false; entry.addEventListener("click", () => open()); }
   const history = JSON.parse(store.get("sessionStorage", LOG_KEY) || "[]");
   let busy = false;
 
