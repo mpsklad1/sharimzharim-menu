@@ -193,7 +193,8 @@ export async function initChefWidget() {
   const history = JSON.parse(store.get("sessionStorage", LOG_KEY) || "[]");
   let busy = false;
 
-  const persist = () => store.set("sessionStorage", LOG_KEY, JSON.stringify(history.slice(-30)));
+  // Photo previews are data: URLs of hundreds of KB — keep them in memory only, never in storage.
+  const persist = () => store.set("sessionStorage", LOG_KEY, JSON.stringify(history.slice(-30).map(e => e.image ? { ...e, image: null, text: e.text } : e)));
   const scroll = () => { ui.log.scrollTop = ui.log.scrollHeight; };
 
   function bubble(entry, existing, before) {
