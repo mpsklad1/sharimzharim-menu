@@ -355,7 +355,8 @@ export async function initChefWidget() {
           try {
             const data = await fetch(`${API}/recipe/${item.id}`).then(r => r.ok ? r.json() : null);
             if (!data?.recipe) { bubble({ who: "chef", html: "Этот рецепт уже не найти — спросите заново." }); return; }
-            const entry = { who: "chef", html: "", recipe: data.recipe, menu: [], links: { share_url: data.share_url, tg_url: data.tg_url, share_text: data.share_text, recipe_id: data.recipe_id, image_url: data.image_url || null } };
+            const entry = { who: "chef", html: "", recipe: data.recipe, menu: [], links: { share_url: data.share_url, tg_url: data.tg_url, share_text: data.share_text, recipe_id: data.recipe_id, image_url: data.image_url || null },
+              buttons: [{ action: "shop", text: "Список покупок" }, { action: "swap", text: "Заменить ингредиент" }, { action: "near", text: "Похожее в ШаримЖарим" }] };
             history.push(entry); bubble(entry); persist();
           } catch { bubble({ who: "chef", html: "Не получилось открыть рецепт. Попробуйте ещё раз." }); }
         });
