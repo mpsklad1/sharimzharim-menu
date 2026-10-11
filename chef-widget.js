@@ -426,7 +426,11 @@ export async function initChefWidget() {
     const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [], suggest: answer.suggest || [], kind: payload.action || null,
       links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text, recipe_id: answer.recipe_id, image_url: answer.image_url || null } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
-    history.push(entry); bubble(entry); persist();
+    history.push(entry);
+    const row = bubble(entry);
+    persist();
+    // A card is taller than the screen: start reading from its top, not from the buttons under it.
+    if (row && row.offsetHeight > ui.log.clientHeight - 24) ui.log.scrollTop = row.offsetTop - 8;
   }
 
   // iOS keyboard: the layout viewport keeps its size, only visualViewport shrinks. Pin the panel to the
