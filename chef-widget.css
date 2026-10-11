@@ -41,6 +41,9 @@ body.modal-open .chef-panel { display: none; }
 .chef-recipe-line { margin: 6px 0 0; font-weight: 600; }
 .chef-share { display: block; width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 10px; background: var(--red); color: var(--white); font: inherit; font-weight: 700; cursor: pointer; }
 .chef-share:active { opacity: .85; }
+.chef-share-box { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.chef-share-url { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; }
+.chef-share-box small { color: var(--muted); font-size: 12px; }
 .chef-recipe-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); font-style: italic; }
 .chef-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .chef-suggest { max-width: 100%; }

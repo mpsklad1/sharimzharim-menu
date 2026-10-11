@@ -94,7 +94,19 @@ function recipeCard(r, links) {
     share.addEventListener("click", async () => {
       const result = await shareRecipe(links, r.title);
       if (result === "copied") { share.textContent = "Ссылка скопирована ✓"; setTimeout(() => { share.textContent = "Поделиться рецептом"; }, 2500); }
-      if (result === "fail") window.prompt("Скопируйте ссылку на рецепт:", links.share_url);
+      if (result === "fail") {
+        // No share sheet and no clipboard (some WebViews): show the link itself, selected.
+        let box = card.querySelector(".chef-share-box");
+        if (!box) {
+          box = el("div", "chef-share-box");
+          const field = el("input", "chef-share-url"); field.readOnly = true; field.value = links.share_url;
+          field.addEventListener("click", () => field.select());
+          box.append(field, el("small", null, "Ссылка выделена — скопируйте и отправьте другу"));
+          card.append(box);
+        }
+        const field = box.querySelector("input"); field.focus(); field.select();
+        try { document.execCommand("copy"); } catch { /* ok */ }
+      }
     });
     card.append(share);
   }
