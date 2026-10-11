@@ -101,6 +101,25 @@ function recipeCard(r, links) {
   return card;
 }
 
+// Downscale a photo in the browser: ≤1024 px JPEG keeps the upload at a few hundred KB.
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      resolve({ dataUrl, b64: dataUrl.split(",")[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -133,6 +152,8 @@ function build() {
     </div>
     <form class="chef-form">
       <textarea rows="1" maxlength="${MAX_INPUT}" placeholder="Ваш вопрос Шефу…" aria-label="Вопрос Шефу"></textarea>
+      <button type="button" class="chef-photo" aria-label="Прислать фото продуктов">📷</button>
+      <input type="file" class="chef-file" accept="image/*" capture="environment" hidden>
       <button type="button" class="chef-mic" aria-label="Поговорить с Шефом голосом" hidden>🎙</button>
       <button type="submit" class="chef-send" aria-label="Отправить">➤</button>
     </form>
@@ -142,6 +163,7 @@ function build() {
     input: panel.querySelector("textarea"), send: panel.querySelector(".chef-send"),
     left: panel.querySelector(".chef-left"), bubble: fab.querySelector(".chef-fab-bubble"),
     mic: panel.querySelector(".chef-mic"), stage: panel.querySelector(".chef-voice-stage"),
+    photo: panel.querySelector(".chef-photo"), file: panel.querySelector(".chef-file"),
     stageStatus: panel.querySelector(".chef-voice-status"), ring: panel.querySelector(".chef-voice-ring"),
     stop: panel.querySelector(".chef-voice-stop") };
 }
@@ -170,6 +192,7 @@ export async function initChefWidget() {
       if (entry.intro) body.append(sanitize(entry.intro));
       body.append(recipeCard(entry.recipe, entry.links));
     } else if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
+    if (entry.who === "me" && entry.image) { const pic = el("img", "chef-photo-preview"); pic.src = entry.image; pic.alt = ""; body.prepend(pic); }
     row.append(body);
     const extra = el("div", "chef-actions");
     for (const item of entry.menu || []) {
@@ -200,7 +223,7 @@ export async function initChefWidget() {
   }
 
   function greet() {
-    const voiceHint = status.voice && voiceSupported() ? " Удобнее голосом? Нажмите 🎙 и просто скажите, что хотите приготовить." : "";
+    const voiceHint = (status.voice && voiceSupported() ? " Удобнее голосом? Нажмите 🎙 и просто скажите, что хотите приготовить." : "") + " Или пришлите фото холодильника 📷 — скажу, что из этого приготовить.";
     bubble({ who: "chef", html: "Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." + voiceHint });
     const chips = el("div", "chef-actions chef-suggest");
     for (const text of (status.suggestions || FALLBACK_SUGGESTIONS)) {
@@ -216,7 +239,8 @@ export async function initChefWidget() {
     if (busy) return;
     busy = true;
     ui.send.disabled = true;
-    const mine = { who: "me", text: shown };
+    const mine = { who: "me", text: shown, image: payload.preview || null };
+    delete payload.preview;
     history.push(mine); bubble(mine); persist();
     const thinking = el("div", "chef-msg chef-chef chef-thinking");
     thinking.innerHTML = `<div class="chef-text">Шеф думает<span class="chef-dots"><i></i><i></i><i></i></span></div>`;
@@ -398,6 +422,20 @@ export async function initChefWidget() {
     const link = event.target.closest("a[href^='https://']");
     if (link && telegram?.openLink) { event.preventDefault(); telegram.openLink(link.href); }
   });
+
+  ui.photo.addEventListener("click", () => { if (!busy) ui.file.click(); });
+  ui.file.addEventListener("change", async () => {
+    const file = ui.file.files?.[0];
+    ui.file.value = "";
+    if (!file || busy) return;
+    let shrunk;
+    try { shrunk = await shrinkImage(file); } catch { showHint("Не удалось прочитать фото"); return; }
+    const text = ui.input.value.trim().slice(0, MAX_INPUT);
+    ui.input.value = ""; ui.input.style.height = "";
+    ui.log.querySelector(".chef-suggest")?.remove();
+    ask({ message: text, image_b64: shrunk.b64, mime: "image/jpeg", preview: shrunk.dataUrl }, text || "📷 Что приготовить из этого?");
+  });
+  function showHint(text) { const entry = { who: "chef", html: text }; bubble(entry); }
 
   // Keep the button above the cart bar.
   const cartBar = document.getElementById("cart-bar");
