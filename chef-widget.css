@@ -45,6 +45,8 @@ body.modal-open .chef-panel { display: none; }
 .chef-chip-dish { width: 100%; text-align: center; }
 .chef-recipe h4 { margin: 0 0 8px; font-size: 16px; }
 .chef-recipe h5 { margin: 12px 0 4px; font-size: 14px; }
+.chef-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.chef-facts span { padding: 4px 9px; border-radius: 999px; background: var(--surface, #f4f4f4); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .chef-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .chef-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 2px 4px; border-bottom: 1px solid var(--line); }
 .chef-table td { padding: 4px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: normal; word-break: normal; }

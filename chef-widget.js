@@ -99,6 +99,14 @@ function recipeCard(r, links) {
   }
   card.append(picBox);
   card.append(el("h4", null, r.title));
+  // The three facts people decide by, readable before the table.
+  const facts = [r.time_min ? `⏱ ${r.time_min} мин` : "", r.kcal_per_portion ? `🔥 ~${r.kcal_per_portion} ккал` : "",
+                 r.cost ? `💸 ~${r.cost.min}–${r.cost.max} ₽` : ""].filter(Boolean);
+  if (facts.length) {
+    const strip = el("div", "chef-facts");
+    for (const fact of facts) strip.append(el("span", null, fact));
+    card.append(strip);
+  }
   const table = el("table", "chef-table");
   const head = el("tr");
   for (const label of ["Состав", "1 порц.", "2 порц."]) head.append(el("th", null, label));
