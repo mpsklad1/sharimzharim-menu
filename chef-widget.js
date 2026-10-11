@@ -68,7 +68,8 @@ function sanitize(html) {
 async function shareRecipe(links, title) {
   const text = links.share_text || `${title} — рецепт от Шарим-Шефа #ШаримЖарим`;
   if (telegram?.openTelegramLink && telegram.initData) {
-    telegram.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url: links.tg_url, text })}`);
+    // Share the site page: Telegram renders its preview (dish photo, facts); the page itself opens the bot.
+    telegram.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url: links.share_url, text })}`);
     return "tg";
   }
   if (navigator.share) {
