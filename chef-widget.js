@@ -193,10 +193,10 @@ function build() {
     </div>
     <form class="chef-form">
       <textarea rows="1" maxlength="${MAX_INPUT}" placeholder="Ваш вопрос Шефу…" aria-label="Вопрос Шефу"></textarea>
-      <button type="button" class="chef-photo" aria-label="Прислать фото продуктов">📷</button>
+      <button type="button" class="chef-photo" aria-label="Прислать фото продуктов" title="Фото холодильника или продуктов">📷</button>
       <input type="file" class="chef-file" accept="image/*" capture="environment" hidden>
-      <button type="button" class="chef-mic" aria-label="Поговорить с Шефом голосом" hidden>🎙</button>
-      <button type="submit" class="chef-send" aria-label="Отправить">➤</button>
+      <button type="button" class="chef-mic" aria-label="Поговорить с Шефом голосом" title="Поговорить голосом" hidden>🎙</button>
+      <button type="submit" class="chef-send" aria-label="Отправить" title="Отправить (Enter)">➤</button>
     </form>
     <p class="chef-foot">Отвечает ИИ. Стоимость и калории — примерные. <span class="chef-left"></span></p>`;
   document.body.append(fab, panel);
