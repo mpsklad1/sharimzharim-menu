@@ -3,7 +3,8 @@
 
 import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice2";
 
-const AVATAR = "./assets/chef-a-256.webp";
+const AVATAR = "./assets/mascot-head-256.webp";
+const MASCOT = "./assets/mascot-chef-420.webp";
 const API = `${location.origin}/api/chef`;
 const ENABLED_HOSTS = /^((www\.)?sharimzharim\.pro|localhost|127\.0\.0\.1)$/;
 const MAX_INPUT = 500;
@@ -57,6 +58,31 @@ function sanitize(html) {
   return out;
 }
 
+// Structured recipe → real table (ingredients for 1 and 2 portions), cost, steps, calories.
+function recipeCard(r) {
+  const card = el("div", "chef-recipe");
+  card.append(el("h4", null, r.title));
+  const table = el("table", "chef-table");
+  const head = el("tr");
+  for (const label of ["Состав", "1 порц.", "2 порц."]) head.append(el("th", null, label));
+  table.append(head);
+  for (const row of r.ingredients || []) {
+    const tr = el("tr");
+    tr.append(el("td", null, row.name), el("td", "chef-num", row.one), el("td", "chef-num", row.two));
+    table.append(tr);
+  }
+  card.append(table);
+  if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты в «${r.cost.store}»: ~${r.cost.min}–${r.cost.max} ₽ на ${r.cost.portions} порции`));
+  const meta = [r.time_min ? `⏱ ${r.time_min} мин` : "", r.difficulty || ""].filter(Boolean).join(" · ");
+  card.append(el("h5", null, `Приготовление${meta ? " — " + meta : ""}`));
+  const ol = el("ol");
+  for (const step of r.steps || []) ol.append(el("li", null, step));
+  card.append(ol);
+  if (r.kcal_per_portion) card.append(el("p", "chef-recipe-line", `🔥 ~${r.kcal_per_portion} ккал на порцию`));
+  card.append(el("p", "chef-recipe-note", "Цена и калории — примерная оценка. При аллергии проверяйте состав."));
+  return card;
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -68,7 +94,7 @@ function build() {
   const fab = el("button", "chef-fab");
   fab.type = "button";
   fab.setAttribute("aria-label", "Спросить Шарим-Шефа");
-  fab.innerHTML = `<img src="${AVATAR}" alt="" width="64" height="64"><span class="chef-fab-bubble" hidden>Спроси Шефа!</span>`;
+  fab.innerHTML = `<span class="chef-fab-figure"><img src="${MASCOT}" alt="" width="420" height="752"></span><span class="chef-fab-bubble" hidden>Спроси Шефа!</span>`;
 
   const panel = el("section", "chef-panel");
   panel.setAttribute("role", "dialog");
@@ -122,7 +148,10 @@ export async function initChefWidget() {
     const row = existing || el("div", `chef-msg chef-${entry.who}`);
     row.replaceChildren();
     const body = el("div", "chef-text");
-    if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
+    if (entry.who === "chef" && entry.recipe) {
+      if (entry.intro) body.append(sanitize(entry.intro));
+      body.append(recipeCard(entry.recipe));
+    } else if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
     row.append(body);
     const extra = el("div", "chef-actions");
     for (const item of entry.menu || []) {
@@ -185,7 +214,8 @@ export async function initChefWidget() {
       busy = false;
       ui.send.disabled = false;
     }
-    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [] };
+    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null };
+    if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
   }
 
