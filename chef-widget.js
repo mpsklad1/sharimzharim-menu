@@ -333,7 +333,11 @@ export async function initChefWidget() {
     const thinking = el("div", "chef-msg chef-chef chef-thinking");
     thinking.innerHTML = `<div class="chef-text">Шеф думает<span class="chef-dots"><i></i><i></i><i></i></span></div>`;
     ui.log.append(thinking); scroll();
-    const slow = setTimeout(() => { thinking.querySelector(".chef-text").firstChild.textContent = "Шеф ищет и считает — ещё немного"; }, 15000);
+    // A card takes 10–30 s; naming the stage makes the wait feel shorter than three silent dots.
+    const stages = payload.pick !== undefined || payload.option
+      ? [[4000, "Шеф подбирает продукты"], [10000, "Считает порции и цену в Пятёрочке"], [17000, "Записывает шаги"], [26000, "Почти готово — проверяет калории"]]
+      : [[6000, "Шеф перебирает варианты"], [15000, "Шеф ищет и считает — ещё немного"]];
+    const slow = stages.map(([at, text]) => setTimeout(() => { thinking.querySelector(".chef-text").firstChild.textContent = text; }, at));
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 140000);
     let answer;
@@ -356,7 +360,7 @@ export async function initChefWidget() {
     } catch {
       answer = { html: "Связь с кухней потерялась. Попробуйте ещё раз." };
     } finally {
-      clearTimeout(slow); clearTimeout(timer);
+      slow.forEach(clearTimeout); clearTimeout(timer);
       thinking.remove();
       busy = false;
       ui.send.disabled = false;
