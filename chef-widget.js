@@ -251,7 +251,7 @@ export async function initChefWidget() {
         }
         setTimeout(() => { copy.textContent = "📋 Скопировать список"; }, 2500);
       });
-      row.append(el("div", "chef-actions")).append(copy);
+      const actions = el("div", "chef-actions"); actions.append(copy); row.append(actions);
     }
     const extra = el("div", "chef-actions");
     for (const item of entry.menu || []) {
