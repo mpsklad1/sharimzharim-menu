@@ -542,6 +542,7 @@ export async function initChefWidget() {
   function close() {
     voice?.stop();
     ui.input.blur();
+    telegram?.disableClosingConfirmation?.();
     ui.panel.hidden = true;
     document.body.classList.remove("chef-open");
     telegram?.enableVerticalSwipes?.();
@@ -558,8 +559,13 @@ export async function initChefWidget() {
     const text = ui.input.value.trim().slice(0, MAX_INPUT);
     if (!text || busy) return;
     ui.input.value = ""; ui.input.style.height = "";
+    telegram?.disableClosingConfirmation?.();  // the question is sent, nothing to lose any more
     ui.log.querySelector(".chef-suggest")?.remove();
     ask({ message: text }, text);
+  });
+  // A half-typed question must not be lost to an accidental swipe-down in the Mini App.
+  ui.input.addEventListener("input", () => {
+    if (ui.input.value.trim()) telegram?.enableClosingConfirmation?.(); else telegram?.disableClosingConfirmation?.();
   });
   ui.input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); ui.form.requestSubmit(); }
