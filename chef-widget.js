@@ -220,12 +220,21 @@ export async function initChefWidget() {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 140000);
     let answer;
+    // Mobile networks drop requests mid-flight; one retry hides most "связь потерялась" cases.
+    const request = () => fetch(`${API}/chat`, {
+      method: "POST", signal: abort.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId(), init_data: telegram?.initData || "", ...payload }),
+    });
     try {
-      const response = await fetch(`${API}/chat`, {
-        method: "POST", signal: abort.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId(), init_data: telegram?.initData || "", ...payload }),
-      });
+      let response;
+      try {
+        response = await request();
+      } catch (error) {
+        if (abort.signal.aborted) throw error;
+        await new Promise(r => setTimeout(r, 2000));
+        response = await request();
+      }
       const data = await response.json().catch(() => ({}));
       answer = data.html ? data : { html: response.status === 429 ? "Слишком много вопросов подряд — подождите минутку." : "Связь с кухней потерялась. Попробуйте ещё раз." };
       if (typeof data.remaining === "number") ui.left.textContent = `Осталось вопросов сегодня: ${data.remaining}.`;
