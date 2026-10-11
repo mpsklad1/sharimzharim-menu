@@ -40,6 +40,17 @@ body.modal-open .chef-panel { display: none; }
 .chef-form textarea:focus { outline: 2px solid var(--red); outline-offset: -1px; }
 .chef-send { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--red); color: var(--white); font-size: 18px; cursor: pointer; }
 .chef-send:disabled { opacity: .45; }
+.chef-mic { flex: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); font-size: 19px; cursor: pointer; }
+.chef-voice-stage { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 12px 10px; border-top: 1px solid var(--line); background: var(--white); text-align: center; overflow: hidden; }
+.chef-voice-stage[hidden] { display: none; }
+.chef-voice-stage small { color: var(--muted); font-size: 12px; }
+.chef-voice-status { font-size: 16px; }
+.chef-voice-avatar { position: relative; width: 104px; height: 104px; }
+.chef-voice-avatar img { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--red); background: var(--white); object-fit: cover; object-position: 50% 30%; }
+.chef-voice-ring { position: absolute; inset: -8px; border-radius: 50%; background: color-mix(in srgb, var(--red) 22%, transparent); transition: transform .08s linear; }
+.chef-voice-stage[data-phase="speaking"] .chef-voice-avatar img { animation: chef-talk .5s ease-in-out infinite alternate; }
+.chef-voice-stage[data-phase="thinking"] .chef-voice-ring, .chef-voice-stage[data-phase="connecting"] .chef-voice-ring { animation: chef-breathe 1.2s ease-in-out infinite; }
+.chef-voice-stop { margin-top: 4px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--red); color: var(--white); font: inherit; font-weight: 700; cursor: pointer; }
 .chef-foot { flex: none; margin: 0; padding: 2px 12px 10px; font-size: 11px; color: var(--muted); background: var(--white); }
 
 @media (max-width: 560px) {
@@ -49,5 +60,7 @@ body.modal-open .chef-panel { display: none; }
 @keyframes chef-wiggle { 0%, 88%, 100% { rotate: 0deg; } 91% { rotate: -7deg; } 94% { rotate: 6deg; } 97% { rotate: -3deg; } }
 @keyframes chef-pop { from { opacity: 0; scale: .8; } }
 @keyframes chef-up { from { opacity: 0; translate: 0 24px; } }
+@keyframes chef-talk { from { scale: 1; } to { scale: 1.04; } }
+@keyframes chef-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 @keyframes chef-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .chef-fab img, .chef-panel, .chef-fab-bubble, .chef-dots i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chef-fab img, .chef-panel, .chef-fab-bubble, .chef-dots i, .chef-voice-avatar img, .chef-voice-ring { animation: none; } }

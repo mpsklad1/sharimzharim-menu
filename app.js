@@ -2,7 +2,7 @@ import { imageFor } from "./menu-data.js";
 import { MenuAccount, API_BASE } from "./account.js?v=20261008-password-auth";
 import { createAccountAuth } from "./auth-ui.js?v=20261008-password-auth";
 import { createReviews } from "./reviews.js?v=20261008-password-auth";
-import { initChefWidget } from "./chef-widget.js?v=20261011-chef2";
+import { initChefWidget } from "./chef-widget.js?v=20261011-voice2";
 
 // No separate local catalog: website and Mini App read the same database.
 let categories = [];
@@ -338,7 +338,7 @@ function addToCart() {
 
 let mealBuilder = {close() {}};
 // Keep the standard menu usable if the optional prototype cannot load.
-if (builderDialog && $("#builder-entry")) void import("./builder.js?v=20261011-builder-layout").then(({createMealBuilder}) => {
+if (builderDialog && $("#builder-entry")) void import("./builder.js?v=20261011-builder-kind-flow").then(({createMealBuilder}) => {
   mealBuilder = createMealBuilder({
   dialog: builderDialog, entry: $("#builder-entry"), getProducts: () => products,
   telegram, toast: showToast,

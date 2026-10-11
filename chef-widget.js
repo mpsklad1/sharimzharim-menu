@@ -1,6 +1,8 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice2";
+
 const AVATAR = "./assets/chef-a-256.webp";
 const API = `${location.origin}/api/chef`;
 const ENABLED_HOSTS = /^((www\.)?sharimzharim\.pro|localhost|127\.0\.0\.1)$/;
@@ -79,21 +81,32 @@ function build() {
       <button type="button" class="chef-close" aria-label="Закрыть"><span class="icon icon-x" aria-hidden="true"></span></button>
     </header>
     <div class="chef-log" aria-live="polite"></div>
+    <div class="chef-voice-stage" hidden>
+      <div class="chef-voice-avatar"><span class="chef-voice-ring"></span><img src="${AVATAR}" alt="" width="120" height="120"></div>
+      <strong class="chef-voice-status">Подключаюсь…</strong>
+      <small>Говорите — Шеф слушает. Перебить можно голосом.</small>
+      <button type="button" class="chef-voice-stop">Закончить разговор</button>
+    </div>
     <form class="chef-form">
       <textarea rows="1" maxlength="${MAX_INPUT}" placeholder="Ваш вопрос Шефу…" aria-label="Вопрос Шефу"></textarea>
+      <button type="button" class="chef-mic" aria-label="Поговорить с Шефом голосом" hidden>🎙</button>
       <button type="submit" class="chef-send" aria-label="Отправить">➤</button>
     </form>
     <p class="chef-foot">Отвечает ИИ. Стоимость и калории — примерные. <span class="chef-left"></span></p>`;
   document.body.append(fab, panel);
   return { fab, panel, log: panel.querySelector(".chef-log"), form: panel.querySelector(".chef-form"),
     input: panel.querySelector("textarea"), send: panel.querySelector(".chef-send"),
-    left: panel.querySelector(".chef-left"), bubble: fab.querySelector(".chef-fab-bubble") };
+    left: panel.querySelector(".chef-left"), bubble: fab.querySelector(".chef-fab-bubble"),
+    mic: panel.querySelector(".chef-mic"), stage: panel.querySelector(".chef-voice-stage"),
+    stageStatus: panel.querySelector(".chef-voice-status"), ring: panel.querySelector(".chef-voice-ring"),
+    stop: panel.querySelector(".chef-voice-stop") };
 }
 
 export async function initChefWidget() {
   if (!ENABLED_HOSTS.test(location.hostname)) return;
+  let status;
   try {
-    const status = await fetch(`${API}/status`, { cache: "no-store" }).then(r => r.json());
+    status = await fetch(`${API}/status`, { cache: "no-store" }).then(r => r.json());
     if (!status.enabled) return;
   } catch { return; }
 
@@ -105,8 +118,9 @@ export async function initChefWidget() {
   const persist = () => store.set("sessionStorage", LOG_KEY, JSON.stringify(history.slice(-30)));
   const scroll = () => { ui.log.scrollTop = ui.log.scrollHeight; };
 
-  function bubble(entry) {
-    const row = el("div", `chef-msg chef-${entry.who}`);
+  function bubble(entry, existing) {
+    const row = existing || el("div", `chef-msg chef-${entry.who}`);
+    row.replaceChildren();
     const body = el("div", "chef-text");
     if (entry.who === "chef") body.append(sanitize(entry.html)); else body.textContent = entry.text;
     row.append(body);
@@ -124,8 +138,9 @@ export async function initChefWidget() {
       extra.append(b);
     }
     if (extra.childElementCount) row.append(extra);
-    ui.log.append(row);
+    if (!existing) ui.log.append(row);
     scroll();
+    return row;
   }
 
   function greet() {
@@ -179,11 +194,75 @@ export async function initChefWidget() {
     document.body.classList.add("chef-open");
     ui.bubble.hidden = true;
     store.set("localStorage", HINT_KEY, "1");
-    if (!ui.log.childElementCount) { history.length ? history.forEach(bubble) : greet(); }
+    if (!ui.log.childElementCount) { history.length ? history.forEach(entry => bubble(entry)) : greet(); }
     if (!matchMedia("(pointer: coarse)").matches) ui.input.focus();
     scroll();
   }
+  // ── Voice ──────────────────────────────────────────────────────────────────
+  const VOICE_STATUS = { connecting: "Подключаюсь…", listening: "Слушаю…", thinking: "Шеф думает…", speaking: "Шеф говорит…" };
+  const VOICE_END = {
+    time: "Разговор шёл 10 минут — начните новый, если хотите продолжить.",
+    busy: "Шеф сейчас занят разговорами. Попробуйте чуть позже или напишите текстом.",
+    mic: "Нет доступа к микрофону. Разрешите его в настройках браузера или Telegram.",
+    network: "Связь с Шефом прервалась. Попробуйте ещё раз.",
+    closed: "Разговор завершён.",
+  };
+  let voice = null;
+  let live = null; // {key, entry, row} — chef reply being spoken right now
+  const escapeHtml = text => text.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+  function voiceMode(on) {
+    ui.stage.hidden = !on;
+    ui.form.hidden = on;
+    ui.panel.classList.toggle("chef-voice-on", on);
+  }
+
+  function startVoice() {
+    if (voice || busy) return;
+    ui.log.querySelector(".chef-suggest")?.remove();
+    voiceMode(true);
+    live = null;
+    voice = new ChefVoice(API, {
+      onPhase: phase => {
+        ui.stageStatus.textContent = VOICE_STATUS[phase] || "";
+        ui.stage.dataset.phase = phase;
+        if (phase === "listening" && live) { history.push(live.entry); persist(); live = null; }
+      },
+      onLevel: rms => { ui.ring.style.transform = `scale(${1 + Math.min(rms * 6, 0.45)})`; },
+      onUser: text => { const entry = { who: "me", text: `🎙 ${text}` }; history.push(entry); bubble(entry); persist(); },
+      onChef: (text, key) => {
+        if (!live || live.key !== key) {
+          if (live) { history.push(live.entry); persist(); }
+          live = { key, entry: { who: "chef", html: "", menu: [] } };
+          live.row = bubble(live.entry);
+        }
+        live.entry.html = escapeHtml(text);
+        bubble(live.entry, live.row);
+      },
+      onMenu: items => {
+        const target = live || (live = { key: -1, entry: { who: "chef", html: "Вот что есть у нас в меню:", menu: [] } });
+        target.entry.menu = items;
+        target.row = bubble(target.entry, target.row);
+      },
+      onEnd: (reason, html) => {
+        if (live) { history.push(live.entry); persist(); live = null; }
+        voice = null;
+        voiceMode(false);
+        const text = html || VOICE_END[reason] || (reason === "limit" ? "Голосовые разговоры на сегодня закончились — пишите Шефу текстом." : null);
+        if (text && reason !== "user") { const entry = { who: "chef", html: escapeHtml(text) }; history.push(entry); bubble(entry); persist(); }
+      },
+    });
+    void voice.start({ sessionId: sessionId(), initData: telegram?.initData });
+  }
+
+  if (status.voice && voiceSupported()) {
+    ui.mic.hidden = false;
+    ui.mic.addEventListener("click", startVoice);
+    ui.stop.addEventListener("click", () => voice?.stop());
+  }
+
   function close() {
+    voice?.stop();
     ui.panel.hidden = true;
     document.body.classList.remove("chef-open");
   }
