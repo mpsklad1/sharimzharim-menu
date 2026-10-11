@@ -50,6 +50,8 @@ body.modal-open .chef-panel { display: none; }
 .chef-recipe-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); font-style: italic; }
 .chef-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .chef-suggest { max-width: 100%; }
+.chef-saved { max-width: 100%; align-items: center; }
+.chef-saved-label { font-size: 13px; color: var(--muted); font-weight: 600; }
 .chef-chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .chef-chip:active { background: var(--line); }
 .chef-chip-menu { border-color: var(--red); color: var(--red); }

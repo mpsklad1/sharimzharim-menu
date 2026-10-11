@@ -12,6 +12,16 @@ const MAX_INPUT = 500;
 const SESSION_KEY = "sharim-chef-session";
 const LOG_KEY = "sharim-chef-log";
 const HINT_KEY = "sharim-chef-hint";
+const SAVED_KEY = "sharim-chef-recipes";
+
+// Recipes the visitor received, kept in this browser (no account needed).
+function savedRecipes() { try { return JSON.parse(store.get("localStorage", SAVED_KEY) || "[]"); } catch { return []; } }
+function rememberRecipe(entry) {
+  if (!entry.recipe || !entry.links?.recipe_id) return;
+  const list = savedRecipes().filter(r => r.id !== entry.links.recipe_id);
+  list.unshift({ id: entry.links.recipe_id, title: entry.recipe.title });
+  store.set("localStorage", SAVED_KEY, JSON.stringify(list.slice(0, 20)));
+}
 const FALLBACK_SUGGESTIONS = ["Что приготовить из курицы и риса?", "Завтрак на двоих без яиц", "Сколько калорий в шаверме?", "Хочу что-то сытное, но не готовить"];
 
 const telegram = window.Telegram?.WebApp;
@@ -250,6 +260,7 @@ export async function initChefWidget() {
     }
     if (extra.childElementCount) row.append(extra);
     if (!existing) { if (before && before.parentNode === ui.log) ui.log.insertBefore(row, before); else ui.log.append(row); }
+    rememberRecipe(entry);
     scroll();
     return row;
   }
@@ -265,6 +276,25 @@ export async function initChefWidget() {
       chips.append(b);
     }
     ui.log.append(chips);
+    const saved = savedRecipes();
+    if (saved.length) {
+      const box = el("div", "chef-actions chef-saved");
+      box.append(el("span", "chef-saved-label", "📒 Ваши рецепты:"));
+      for (const item of saved.slice(0, 8)) {
+        const b = el("button", "chef-chip", item.title);
+        b.type = "button";
+        b.addEventListener("click", async () => {
+          try {
+            const data = await fetch(`${API}/recipe/${item.id}`).then(r => r.ok ? r.json() : null);
+            if (!data?.recipe) { bubble({ who: "chef", html: "Этот рецепт уже не найти — спросите заново." }); return; }
+            const entry = { who: "chef", html: "", recipe: data.recipe, menu: [], links: { share_url: data.share_url, tg_url: data.tg_url, share_text: data.share_text, recipe_id: data.recipe_id, image_url: data.image_url || null } };
+            history.push(entry); bubble(entry); persist();
+          } catch { bubble({ who: "chef", html: "Не получилось открыть рецепт. Попробуйте ещё раз." }); }
+        });
+        box.append(b);
+      }
+      ui.log.append(box);
+    }
   }
 
   async function ask(payload, shown) {
