@@ -29,6 +29,9 @@ body.modal-open .chef-panel { display: none; }
 .chef-chef .chef-text { background: var(--white); border-top-left-radius: 4px; box-shadow: 0 1px 2px #0001; }
 .chef-me .chef-text { background: var(--red); color: var(--white); border-top-right-radius: 4px; }
 .chef-text a { color: var(--red); }
+.chef-dish { margin-bottom: 8px; }
+.chef-dish-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.chef-chip-dish { width: 100%; text-align: center; }
 .chef-recipe h4 { margin: 0 0 8px; font-size: 16px; }
 .chef-recipe h5 { margin: 12px 0 4px; font-size: 14px; }
 .chef-table { width: 100%; border-collapse: collapse; font-size: 14px; }

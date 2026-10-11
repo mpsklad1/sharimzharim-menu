@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-barge";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-dish";
 
 // Resolved against this script's URL, so the widget works on /recipe/<id> pages too.
 const AVATAR = new URL("./assets/mascot-head-256.webp", import.meta.url).href;
@@ -69,6 +69,25 @@ async function shareRecipe(links, title) {
 
 function recipeCard(r, links) {
   const card = el("div", "chef-recipe");
+  // Dish photo: shown if already generated, otherwise a button generates it on demand (~1 min).
+  const picBox = el("div", "chef-dish");
+  const showPic = url => { picBox.replaceChildren(); const pic = el("img", "chef-dish-img"); pic.src = url; pic.alt = r.title; pic.loading = "lazy"; picBox.append(pic); };
+  if (links?.image_url) showPic(links.image_url);
+  else if (links?.recipe_id) {
+    const btn = el("button", "chef-chip chef-chip-dish", "🖼 Показать, как выглядит блюдо");
+    btn.type = "button";
+    btn.addEventListener("click", async () => {
+      btn.disabled = true; btn.textContent = "Шеф рисует блюдо, около минуты…";
+      try {
+        const res = await fetch(`${API}/recipe/${links.recipe_id}/image`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.image_url) { links.image_url = data.image_url; showPic(data.image_url); return; }
+        btn.textContent = data.html || "Сегодня Шеф больше не рисует — попробуйте завтра.";
+      } catch { btn.textContent = "Не получилось нарисовать. Попробуйте позже."; btn.disabled = false; }
+    });
+    picBox.append(btn);
+  }
+  card.append(picBox);
   card.append(el("h4", null, r.title));
   const table = el("table", "chef-table");
   const head = el("tr");
@@ -287,7 +306,7 @@ export async function initChefWidget() {
       ui.send.disabled = false;
     }
     const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [],
-      links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text } : null };
+      links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text, recipe_id: answer.recipe_id, image_url: answer.image_url || null } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
   }
