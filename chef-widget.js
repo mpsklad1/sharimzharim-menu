@@ -300,6 +300,12 @@ export async function initChefWidget() {
       b.addEventListener("click", () => ask({ pick: index, option: name }, `Рецепт: ${name}`));
       extra.append(b);
     });
+    for (const text of entry.suggest || []) {  // after a refusal: ready questions instead of a dead end
+      const b = el("button", "chef-chip", text);
+      b.type = "button";
+      b.addEventListener("click", () => ask({ message: text }, text));
+      extra.append(b);
+    }
     for (const action of entry.buttons || []) {
       const b = el("button", "chef-chip", action.text);
       b.type = "button";
@@ -400,7 +406,7 @@ export async function initChefWidget() {
       busy = false;
       ui.send.disabled = false;
     }
-    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [], kind: payload.action || null,
+    const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [], suggest: answer.suggest || [], kind: payload.action || null,
       links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text, recipe_id: answer.recipe_id, image_url: answer.image_url || null } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
