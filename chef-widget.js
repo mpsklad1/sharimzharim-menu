@@ -233,12 +233,10 @@ export async function initChefWidget() {
     });
     try {
       let response;
-      try {
-        response = await request();
-      } catch (error) {
-        if (abort.signal.aborted) throw error;
-        await new Promise(r => setTimeout(r, 2000));
-        response = await request();
+      for (const delay of [0, 2000, 5000]) {
+        if (delay) await new Promise(r => setTimeout(r, delay));
+        try { response = await request(); break; }
+        catch (error) { if (abort.signal.aborted || delay === 5000) throw error; }
       }
       const data = await response.json().catch(() => ({}));
       answer = data.html ? data : { html: response.status === 429 ? "Слишком много вопросов подряд — подождите минутку." : "Связь с кухней потерялась. Попробуйте ещё раз." };
