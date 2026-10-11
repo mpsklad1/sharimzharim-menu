@@ -322,9 +322,9 @@ export async function initChefWidget() {
     return row;
   }
 
-  function greet() {
+  function greet(intro) {
     const voiceHint = (status.voice && voiceSupported() ? " Удобнее голосом? Нажмите 🎙 и просто скажите, что хотите приготовить." : "") + " Или пришлите фото холодильника 📷 — скажу, что из этого приготовить.";
-    bubble({ who: "chef", html: "Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." + voiceHint });
+    bubble({ who: "chef", html: intro || ("Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." + voiceHint) });
     const chips = el("div", "chef-actions chef-suggest");
     for (const text of (status.suggestions || FALLBACK_SUGGESTIONS)) {
       const b = el("button", "chef-chip", text);
@@ -362,6 +362,21 @@ export async function initChefWidget() {
       }
       ui.log.append(box);
     }
+  }
+
+  // Opened from a public recipe page: the shared card comes into the chat first, with its buttons, then the offer.
+  const sharedRecipeId = () => (document.body.classList.contains("recipe-page") && location.pathname.match(/^\/recipe\/([0-9a-f]{10})$/) || [])[1];
+  async function greetWithShared(rid) {
+    try {
+      const data = await fetch(`${API}/recipe/${rid}`).then(r => r.ok ? r.json() : null);
+      if (data?.recipe) {
+        const entry = { who: "chef", html: "", recipe: data.recipe, menu: [], links: { share_url: data.share_url, tg_url: data.tg_url, share_text: data.share_text, recipe_id: data.recipe_id, image_url: data.image_url || null },
+          buttons: [{ action: "shop", text: "Список покупок" }, { action: "swap", text: "Заменить ингредиент" }, { action: "near", text: "Похожее в ШаримЖарим" }] };
+        history.push(entry); bubble(entry); persist();
+      }
+    } catch { /* the page already shows the recipe */ }
+    greet("Это рецепт от <b>Шарим-Шефа</b> 👨‍🍳 Хотите свой — напишите, что есть дома, пришлите фото продуктов 📷 или выберите:");
+    scroll();
   }
 
   async function ask(payload, shown) {
@@ -457,7 +472,7 @@ export async function initChefWidget() {
     fit();
     ui.bubble.hidden = true;
     store.set("localStorage", HINT_KEY, "1");
-    if (!ui.log.childElementCount) { history.length ? history.forEach(entry => bubble(entry)) : greet(); }
+    if (!ui.log.childElementCount) { history.length ? history.forEach(entry => bubble(entry)) : (sharedRecipeId() ? greetWithShared(sharedRecipeId()) : greet()); }
     if (!matchMedia("(pointer: coarse)").matches) ui.input.focus();
     scroll();
   }
