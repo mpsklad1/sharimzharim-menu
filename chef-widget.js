@@ -397,7 +397,8 @@ export async function initChefWidget() {
         if (!(response.status === 503 && data.error === "restarting") || delay === 6000) break;
       }
       answer = data.html ? data : { html: response.status === 429 ? "Слишком много вопросов подряд — подождите минутку." : "Связь с кухней потерялась. Попробуйте ещё раз." };
-      if (typeof data.remaining === "number") ui.left.textContent = `Осталось вопросов сегодня: ${data.remaining}.`;
+      // The daily counter nags when there is plenty left; show it only when it starts to matter.
+      if (typeof data.remaining === "number") ui.left.textContent = data.remaining <= 5 ? `Осталось вопросов сегодня: ${data.remaining}.` : "";
     } catch {
       answer = { html: "Связь с кухней потерялась. Попробуйте ещё раз." };
     } finally {
