@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-share";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-sharetext";
 
 const AVATAR = "./assets/mascot-head-256.webp";
 const MASCOT = "./assets/mascot-circle-320.webp";
@@ -55,7 +55,7 @@ function sanitize(html) {
 
 // Structured recipe → real table (ingredients for 1 and 2 portions), cost, steps, calories.
 async function shareRecipe(links, title) {
-  const text = `${title} — рецепт от Шарим-Шефа #ШаримЖарим`;
+  const text = links.share_text || `${title} — рецепт от Шарим-Шефа #ШаримЖарим`;
   if (telegram?.openTelegramLink && telegram.initData) {
     telegram.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url: links.tg_url, text })}`);
     return "tg";
@@ -238,7 +238,7 @@ export async function initChefWidget() {
       ui.send.disabled = false;
     }
     const entry = { who: "chef", html: answer.html, buttons: answer.buttons || [], menu: answer.menu || [], recipe: answer.recipe || null, options: answer.options || [],
-      links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url } : null };
+      links: answer.share_url ? { share_url: answer.share_url, tg_url: answer.tg_url, share_text: answer.share_text } : null };
     if (entry.recipe) entry.intro = answer.html.split("<b>")[0].trim();
     history.push(entry); bubble(entry); persist();
   }
