@@ -130,6 +130,9 @@ function recipeCard(r, links) {
     const share = el("button", "chef-share", "Поделиться рецептом");
     share.type = "button";
     share.addEventListener("click", async () => {
+      // A shared recipe is the viral moment: start the dish photo now so the opened page already has it.
+      const dishBtn = card.querySelector(".chef-chip-dish");
+      if (!links.image_url && dishBtn && !dishBtn.disabled) dishBtn.click();
       const result = await shareRecipe(links, r.title);
       if (result === "copied") { share.textContent = "Ссылка скопирована ✓"; setTimeout(() => { share.textContent = "Поделиться рецептом"; }, 2500); }
       if (result === "fail") {
