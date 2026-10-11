@@ -2,6 +2,7 @@ import { imageFor } from "./menu-data.js";
 import { MenuAccount, API_BASE } from "./account.js?v=20261008-password-auth";
 import { createAccountAuth } from "./auth-ui.js?v=20261008-password-auth";
 import { createReviews } from "./reviews.js?v=20261008-password-auth";
+import { initChefWidget } from "./chef-widget.js?v=20261011-chef2";
 
 // No separate local catalog: website and Mini App read the same database.
 let categories = [];
@@ -741,3 +742,10 @@ async function loadCatalog(restore = true) {
 }
 void loadCatalog();
 setInterval(()=>{if(!document.hidden&&!productDialog.open&&!reviewsDialog.open&&!cartDialog.open&&!builderDialog?.open)void loadCatalog(false);},60000);
+
+// Шарим-Шеф recommends menu items by id; open the same product sheet as a tap in the menu.
+window.addEventListener("sharim:open-product", event => {
+  const id = Number(event.detail?.id);
+  if (byId.has(id)) openProduct(id); else showToast("Это блюдо пока недоступно в меню");
+});
+initChefWidget();
