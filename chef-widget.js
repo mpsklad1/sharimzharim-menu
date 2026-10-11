@@ -180,7 +180,7 @@ export async function initChefWidget() {
     (entry.options || []).forEach((name, index) => {
       const b = el("button", "chef-chip chef-chip-option", `${index + 1}. ${name}`);
       b.type = "button";
-      b.addEventListener("click", () => ask({ pick: index }, `Рецепт: ${name}`));
+      b.addEventListener("click", () => ask({ pick: index, option: name }, `Рецепт: ${name}`));
       extra.append(b);
     });
     for (const action of entry.buttons || []) {
