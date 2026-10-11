@@ -390,6 +390,7 @@ export async function initChefWidget() {
   vv?.addEventListener("scroll", scheduleFit);
   window.addEventListener("resize", scheduleFit);
   telegram?.onEvent?.("viewportChanged", scheduleFit);
+  telegram?.onEvent?.("backButtonClicked", () => { if (!ui.panel.hidden) close(); });
   ui.input.addEventListener("focus", () => { setTimeout(fit, 50); setTimeout(fit, 350); });
   ui.input.addEventListener("blur", () => { fit(); setTimeout(fit, 100); setTimeout(fit, 400); });
 
@@ -398,6 +399,7 @@ export async function initChefWidget() {
     document.body.classList.add("chef-open");
     document.body.dataset.chefScroll = String(window.scrollY);
     telegram?.disableVerticalSwipes?.();
+    telegram?.BackButton?.show?.();  // Android back closes the chat, not the whole Mini App
     fit();
     ui.bubble.hidden = true;
     store.set("localStorage", HINT_KEY, "1");
@@ -492,6 +494,7 @@ export async function initChefWidget() {
     ui.panel.hidden = true;
     document.body.classList.remove("chef-open");
     telegram?.enableVerticalSwipes?.();
+    if (!document.querySelector("dialog[open]") && !document.querySelector("#game-view:not([hidden])")) telegram?.BackButton?.hide?.();
     const y = Number(document.body.dataset.chefScroll || 0);
     if (y) window.scrollTo(0, y);
   }
