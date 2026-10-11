@@ -5,9 +5,8 @@
 .chef-fab:active .chef-fab-figure { transform: scale(.94); }
 .chef-fab-bubble { position: absolute; right: 92px; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: var(--white); font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px #0003; animation: chef-pop .35s ease; }
 body.chef-ready .catalog { padding-bottom: 104px; }
-/* Public recipe page: the reader scrolls through steps — keep the chef small so it covers less text. */
-body.recipe-page .chef-fab { width: 60px; height: 60px; }
-body.recipe-page .chef-fab-bubble { right: 68px; font-size: 13px; }
+/* Public recipe page: the «Хочу свой рецепт» button under the card is the single entry — no second chef button over the text. */
+body.recipe-page .chef-fab { display: none; }
 body.chef-cart .chef-fab { bottom: max(80px, calc(env(safe-area-inset-bottom) + 76px)); }
 body.modal-open .chef-fab, body.chef-open .chef-fab { opacity: 0; pointer-events: none; transform: scale(.6); }
 body.chef-open { overflow: hidden; touch-action: none; }
