@@ -1,12 +1,4 @@
 /* Шарим-Шеф floating chat */
-.chef-entry { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 4px; padding: 10px 14px; border: 2px solid var(--red); border-radius: 14px; background: var(--white); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
-.chef-entry[hidden] { display: none; }
-.chef-entry img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--red); object-fit: cover; object-position: 50% 20%; flex: none; }
-.chef-entry-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.chef-entry-text strong { font-size: 16px; }
-.chef-entry-text span { font-size: 13px; color: var(--muted); }
-.chef-entry-arrow { color: var(--red); font-size: 22px; font-weight: 700; flex: none; }
-.chef-entry:active { background: var(--surface); }
 .chef-fab { position: fixed; z-index: 20; right: max(14px, calc((100vw - 720px) / 2 + 14px)); bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px)); width: 84px; height: 84px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .2s ease, bottom .25s ease; -webkit-tap-highlight-color: transparent; }
 .chef-fab-figure { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--red); background: var(--white); box-shadow: 0 8px 22px #0003; overflow: hidden; animation: chef-rise .7s cubic-bezier(.2,.9,.3,1.1) both, chef-float 4.5s ease-in-out .7s infinite; }
 .chef-fab-figure img { display: block; width: 100%; height: 100%; object-fit: cover; }

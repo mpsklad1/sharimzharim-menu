@@ -235,17 +235,6 @@ export async function initChefWidget() {
 
   const ui = build();
   document.body.classList.add("chef-ready");
-  const entry = document.getElementById("chef-entry");
-  if (entry) {
-    entry.hidden = false;
-    entry.addEventListener("click", () => open());
-    // The card's subtitle is a live, meal-specific question (the server picks one for the current meal).
-    const hourMsk = (new Date().getUTCHours() + 3) % 24;
-    const meal = hourMsk < 11 ? "завтрак" : hourMsk < 16 ? "обед" : "ужин";
-    const live = (status.suggestions || []).find(q => q.toLowerCase().includes(meal)) || (status.suggestions || [])[0];
-    const sub = entry.querySelector(".chef-entry-text span");
-    if (live && sub) sub.textContent = `Например: «${live}» — с ценой продуктов и калориями`;
-  }
   const history = JSON.parse(store.get("sessionStorage", LOG_KEY) || "[]");
   let busy = false;
 
