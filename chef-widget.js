@@ -18,8 +18,10 @@ const SAVED_KEY = "sharim-chef-recipes";
 function savedRecipes() { try { return JSON.parse(store.get("localStorage", SAVED_KEY) || "[]"); } catch { return []; } }
 function rememberRecipe(entry) {
   if (!entry.recipe || !entry.links?.recipe_id) return;
-  const list = savedRecipes().filter(r => r.id !== entry.links.recipe_id);
-  list.unshift({ id: entry.links.recipe_id, title: entry.recipe.title });
+  // Same dish asked twice yields two cards with one title — keep the newest, the list must read as distinct dishes.
+  const title = (entry.recipe.title || "").trim();
+  const list = savedRecipes().filter(r => r.id !== entry.links.recipe_id && (r.title || "").trim().toLowerCase() !== title.toLowerCase());
+  list.unshift({ id: entry.links.recipe_id, title });
   store.set("localStorage", SAVED_KEY, JSON.stringify(list.slice(0, 20)));
 }
 const FALLBACK_SUGGESTIONS = ["Что приготовить из курицы и риса?", "Завтрак на двоих без яиц", "Сколько калорий в шаверме?", "Хочу что-то сытное, но не готовить"];
