@@ -90,8 +90,13 @@ function recipeCard(r, links) {
     btn.addEventListener("click", async () => {
       btn.disabled = true; btn.textContent = "Шеф рисует блюдо, около минуты…";
       try {
-        const res = await fetch(`${API}/recipe/${links.recipe_id}/image`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-        const data = await res.json().catch(() => ({}));
+        let res, data;
+        for (const delay of [0, 4000]) {  // one quiet retry: nginx answers 502/503 while the bot restarts
+          if (delay) await new Promise(r => setTimeout(r, delay));
+          res = await fetch(`${API}/recipe/${links.recipe_id}/image`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          data = await res.json().catch(() => ({}));
+          if (![502, 503, 504].includes(res.status) || data.error === "images_cap") break;
+        }
         if (res.ok && data.image_url) { links.image_url = data.image_url; showPic(data.image_url); return; }
         btn.textContent = data.html || "Сегодня Шеф больше не рисует — попробуйте завтра.";
       } catch { btn.textContent = "Не получилось нарисовать. Попробуйте позже."; btn.disabled = false; }
@@ -394,7 +399,9 @@ export async function initChefWidget() {
         try { response = await request(); }
         catch (error) { if (abort.signal.aborted || delay === 6000) throw error; continue; }
         data = await response.json().catch(() => ({}));
-        if (!(response.status === 503 && data.error === "restarting") || delay === 6000) break;
+        // 502/504 come from nginx while the bot restarts (a few seconds): retry like "restarting".
+        const transient = (response.status === 503 && data.error === "restarting") || response.status === 502 || response.status === 504;
+        if (!transient || delay === 6000) break;
       }
       answer = data.html ? data : { html: response.status === 429 ? "Слишком много вопросов подряд — подождите минутку." : "Связь с кухней потерялась. Попробуйте ещё раз." };
       // The daily counter nags when there is plenty left; show it only when it starts to matter.
