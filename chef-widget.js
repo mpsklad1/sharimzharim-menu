@@ -243,9 +243,30 @@ export async function initChefWidget() {
     history.push(entry); bubble(entry); persist();
   }
 
+  // iOS keyboard: the layout viewport keeps its size, only visualViewport shrinks. Pin the panel to the
+  // visible area so the input never hides under the keyboard and Safari has nothing to "scroll into view".
+  const vv = window.visualViewport;
+  let fitRaf = 0;
+  function fit() {
+    if (!vv || ui.panel.hidden) return;
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    ui.panel.style.setProperty("--kb", `${kb}px`);
+    ui.panel.style.setProperty("--vvh", `${vv.height}px`);
+    if (window.scrollY) window.scrollTo(0, 0);
+    scroll();
+  }
+  const scheduleFit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); };
+  vv?.addEventListener("resize", scheduleFit);
+  vv?.addEventListener("scroll", scheduleFit);
+  ui.input.addEventListener("focus", () => { setTimeout(fit, 50); setTimeout(fit, 350); });
+  ui.input.addEventListener("blur", () => setTimeout(fit, 100));
+
   function open() {
     ui.panel.hidden = false;
     document.body.classList.add("chef-open");
+    document.body.dataset.chefScroll = String(window.scrollY);
+    telegram?.disableVerticalSwipes?.();
+    fit();
     ui.bubble.hidden = true;
     store.set("localStorage", HINT_KEY, "1");
     if (!ui.log.childElementCount) { history.length ? history.forEach(entry => bubble(entry)) : greet(); }
@@ -322,8 +343,12 @@ export async function initChefWidget() {
 
   function close() {
     voice?.stop();
+    ui.input.blur();
     ui.panel.hidden = true;
     document.body.classList.remove("chef-open");
+    telegram?.enableVerticalSwipes?.();
+    const y = Number(document.body.dataset.chefScroll || 0);
+    if (y) window.scrollTo(0, y);
   }
 
   ui.fab.addEventListener("click", () => (ui.panel.hidden ? open() : close()));
