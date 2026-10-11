@@ -292,6 +292,15 @@ export async function initChefWidget() {
       b.addEventListener("click", () => { chips.remove(); ask({ message: text }, text); });
       chips.append(b);
     }
+    const tell = el("button", "chef-chip chef-chip-tell", "📣 Рассказать друзьям о Шефе");
+    tell.type = "button";
+    tell.addEventListener("click", async () => {
+      const text = "Шарим-Шеф: пишешь, что есть в холодильнике — получаешь рецепт с ценой продуктов и калориями. Бесплатно.";
+      const result = await shareRecipe({ share_url: `${location.origin}/`, tg_url: "https://t.me/SharimZharimbot?start=chef", share_text: text }, "Шарим-Шеф");
+      if (result === "copied") { tell.textContent = "Ссылка скопирована ✓"; setTimeout(() => { tell.textContent = "📣 Рассказать друзьям о Шефе"; }, 2500); }
+      if (result === "fail") window.open(`https://t.me/share/url?${new URLSearchParams({ url: "https://t.me/SharimZharimbot?start=chef", text })}`, "_blank", "noopener");
+    });
+    chips.append(tell);
     ui.log.append(chips);
     const saved = savedRecipes();
     if (saved.length) {

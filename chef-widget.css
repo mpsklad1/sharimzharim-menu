@@ -63,6 +63,7 @@ body.modal-open .chef-panel { display: none; }
 .chef-chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .chef-chip:active { background: var(--line); }
 .chef-chip-menu { border-color: var(--red); color: var(--red); }
+.chef-chip-tell { border-color: var(--red); color: var(--red); }
 .chef-chip-option { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .chef-dots { display: inline-flex; gap: 3px; margin-left: 4px; }
 .chef-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: chef-dot 1s infinite; }
