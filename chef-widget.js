@@ -337,7 +337,8 @@ export async function initChefWidget() {
       },
       onRecipe: (recipe, links) => {
         if (live) { history.push(live.entry); persist(); live = null; }
-        const entry = { who: "chef", html: "", recipe, menu: [], links };
+        const entry = { who: "chef", html: "", recipe, menu: [], links, buttons: [
+          { action: "shop", text: "Список покупок" }, { action: "swap", text: "Заменить ингредиент" }, { action: "near", text: "Похожее в ШаримЖарим" }] };
         history.push(entry); bubble(entry); persist();
       },
       onMenu: items => {
