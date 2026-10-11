@@ -19,7 +19,8 @@ body.modal-open .chef-panel { display: none; }
 .chef-head strong { font-size: 17px; }
 .chef-head small { font-size: 12px; opacity: .9; }
 .chef-close { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff3; color: var(--white); cursor: pointer; }
-.chef-close .icon { background-color: var(--white); }
+.chef-close .icon { display: none; }
+.chef-close::before { content: "✕"; font-size: 18px; font-weight: 700; line-height: 1; }
 
 .chef-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
 .chef-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
