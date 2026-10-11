@@ -4,7 +4,7 @@
 import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-voice2";
 
 const AVATAR = "./assets/mascot-head-256.webp";
-const MASCOT = "./assets/mascot-chef-420.webp";
+const MASCOT = "./assets/mascot-circle-320.webp";
 const API = `${location.origin}/api/chef`;
 const ENABLED_HOSTS = /^((www\.)?sharimzharim\.pro|localhost|127\.0\.0\.1)$/;
 const MAX_INPUT = 500;
@@ -94,7 +94,7 @@ function build() {
   const fab = el("button", "chef-fab");
   fab.type = "button";
   fab.setAttribute("aria-label", "Спросить Шарим-Шефа");
-  fab.innerHTML = `<span class="chef-fab-figure"><img src="${MASCOT}" alt="" width="420" height="752"></span><span class="chef-fab-bubble" hidden>Спроси Шефа!</span>`;
+  fab.innerHTML = `<span class="chef-fab-figure"><img src="${MASCOT}" alt="" width="320" height="320"></span><span class="chef-fab-bubble" hidden>Спроси Шефа!</span>`;
 
   const panel = el("section", "chef-panel");
   panel.setAttribute("role", "dialog");
