@@ -258,6 +258,8 @@ export async function initChefWidget() {
   const scheduleFit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); };
   vv?.addEventListener("resize", scheduleFit);
   vv?.addEventListener("scroll", scheduleFit);
+  window.addEventListener("resize", scheduleFit);
+  telegram?.onEvent?.("viewportChanged", scheduleFit);
   ui.input.addEventListener("focus", () => { setTimeout(fit, 50); setTimeout(fit, 350); });
   ui.input.addEventListener("blur", () => setTimeout(fit, 100));
 
