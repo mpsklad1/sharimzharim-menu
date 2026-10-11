@@ -1,7 +1,7 @@
 // Шарим-Шеф: floating chat button (bottom right) + chat sheet.
 // The model key lives on the server; this file only talks to /api/chef/* on the same origin.
 
-import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-dish";
+import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-quiet";
 
 // Resolved against this script's URL, so the widget works on /recipe/<id> pages too.
 const AVATAR = new URL("./assets/mascot-head-256.webp", import.meta.url).href;
@@ -400,6 +400,7 @@ export async function initChefWidget() {
     mic: "Нет доступа к микрофону. Разрешите его в настройках браузера или Telegram.",
     network: "Связь с Шефом прервалась. Попробуйте ещё раз.",
     closed: "Разговор завершён.",
+    quiet: "Было тихо больше минуты — разговор закрыт. Нажмите 🎙, чтобы продолжить.",
   };
   let voice = null;
   let live = null; // {key, entry, row} — chef reply being spoken right now

@@ -167,7 +167,7 @@ export class ChefVoice {
         this.endReason = "time";
         return;
       case "chef.error":
-        this.endReason = ev.reason === "daily" ? "limit" : "busy";
+        this.endReason = ev.reason === "daily" ? "limit" : ev.reason === "quiet" ? "quiet" : "busy";
         return;
       case "input_audio_buffer.speech_started":
         this.interrupt();
