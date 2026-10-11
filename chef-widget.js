@@ -3,8 +3,9 @@
 
 import { ChefVoice, voiceSupported } from "./chef-voice.js?v=20261011-barge";
 
-const AVATAR = "./assets/mascot-head-256.webp";
-const MASCOT = "./assets/mascot-circle-320.webp";
+// Resolved against this script's URL, so the widget works on /recipe/<id> pages too.
+const AVATAR = new URL("./assets/mascot-head-256.webp", import.meta.url).href;
+const MASCOT = new URL("./assets/mascot-circle-320.webp", import.meta.url).href;
 const API = `${location.origin}/api/chef`;
 const ENABLED_HOSTS = /^((www\.)?sharimzharim\.pro|localhost|127\.0\.0\.1)$/;
 const MAX_INPUT = 500;
