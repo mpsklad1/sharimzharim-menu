@@ -590,6 +590,9 @@ export async function initChefWidget() {
     sync();
   }
 
+  // Deep links for posts and QR codes: sharimzharim.pro/#chef and the Mini App start_param «chef» open the chat at once.
+  if (location.hash === "#chef" || telegram?.initDataUnsafe?.start_param === "chef") setTimeout(open, 500);
+
   if (!store.get("localStorage", HINT_KEY)) {
     // First-time visitors see a concrete hook for the current meal (Moscow time), not a generic «спроси».
     const hourMsk = (new Date().getUTCHours() + 3) % 24;
