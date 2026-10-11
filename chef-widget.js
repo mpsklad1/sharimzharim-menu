@@ -284,7 +284,8 @@ export async function initChefWidget() {
     for (const action of entry.buttons || []) {
       const b = el("button", "chef-chip", action.text);
       b.type = "button";
-      b.addEventListener("click", () => ask({ action: action.action }, action.text));
+      // recipe_id lets the server rebuild the card after a restart instead of «не помню, о каком рецепте речь»
+      b.addEventListener("click", () => ask({ action: action.action, recipe_id: entry.links?.recipe_id || undefined }, action.text));
       extra.append(b);
     }
     if (extra.childElementCount) row.append(extra);
