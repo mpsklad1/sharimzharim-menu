@@ -59,6 +59,8 @@ body.modal-open .chef-panel { display: none; }
 .chef-send { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--red); color: var(--white); font-size: 18px; cursor: pointer; }
 .chef-send:disabled { opacity: .45; }
 .chef-mic { flex: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); font-size: 19px; cursor: pointer; }
+.chef-mic-pulse { animation: chef-micpulse 1.6s ease-in-out infinite; border-color: var(--red); }
+@keyframes chef-micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(219 23 28 / 45%); } 50% { box-shadow: 0 0 0 7px rgb(219 23 28 / 0%); } }
 .chef-voice-stage { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 12px 10px; border-top: 1px solid var(--line); background: var(--white); text-align: center; overflow: hidden; }
 .chef-voice-stage[hidden] { display: none; }
 .chef-voice-stage small { color: var(--muted); font-size: 12px; }
@@ -82,4 +84,4 @@ body.modal-open .chef-panel { display: none; }
 @keyframes chef-talk { from { scale: 1; } to { scale: 1.04; } }
 @keyframes chef-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 @keyframes chef-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .chef-fab-figure, .chef-fab-figure img, .chef-panel, .chef-fab-bubble, .chef-dots i, .chef-voice-avatar img, .chef-voice-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chef-fab-figure, .chef-fab-figure img, .chef-panel, .chef-fab-bubble, .chef-dots i, .chef-voice-avatar img, .chef-voice-ring, .chef-mic-pulse { animation: none; } }

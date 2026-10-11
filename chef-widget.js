@@ -200,7 +200,8 @@ export async function initChefWidget() {
   }
 
   function greet() {
-    bubble({ who: "chef", html: "Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." });
+    const voiceHint = status.voice && voiceSupported() ? " Удобнее голосом? Нажмите 🎙 и просто скажите, что хотите приготовить." : "";
+    bubble({ who: "chef", html: "Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." + voiceHint });
     const chips = el("div", "chef-actions chef-suggest");
     for (const text of (status.suggestions || FALLBACK_SUGGESTIONS)) {
       const b = el("button", "chef-chip", text);
@@ -363,6 +364,8 @@ export async function initChefWidget() {
 
   if (status.voice && voiceSupported()) {
     ui.mic.hidden = false;
+    ui.mic.classList.add("chef-mic-pulse");
+    setTimeout(() => ui.mic.classList.remove("chef-mic-pulse"), 12000);
     ui.mic.addEventListener("click", startVoice);
     ui.stop.addEventListener("click", () => voice?.stop());
     ui.stage.querySelector(".chef-voice-avatar").addEventListener("click", () => { if (voice?.interruptNow()) ui.stageStatus.textContent = "Слушаю…"; });
