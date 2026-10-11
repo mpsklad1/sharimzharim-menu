@@ -377,6 +377,9 @@ export async function initChefWidget() {
     // A card takes 10–30 s; naming the stage makes the wait feel shorter than three silent dots.
     const stages = payload.pick !== undefined || payload.option
       ? [[4000, "Шеф подбирает продукты"], [10000, "Считает порции и цену в Пятёрочке"], [17000, "Записывает шаги"], [26000, "Почти готово — проверяет калории"]]
+      : payload.action === "swap" ? [[4000, "Шеф подбирает замены"], [12000, "Прикидывает, как изменится вкус"]]
+      : payload.action === "near" ? [[4000, "Шеф смотрит меню #ШаримЖарим"], [12000, "Выбирает самое похожее"]]
+      : payload.image_b64 ? [[4000, "Шеф разглядывает продукты"], [12000, "Придумывает, что из них выйдет"]]
       : [[6000, "Шеф перебирает варианты"], [15000, "Шеф ищет и считает — ещё немного"]];
     const slow = stages.map(([at, text]) => setTimeout(() => { thinking.querySelector(".chef-text").firstChild.textContent = text; }, at));
     const abort = new AbortController();
