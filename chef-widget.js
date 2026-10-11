@@ -258,9 +258,11 @@ export async function initChefWidget() {
   let fitRaf = 0;
   function fit() {
     if (!vv || ui.panel.hidden) return;
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // The keyboard can only be open while the input is focused; anything else is a stale offset.
+    const typing = document.activeElement === ui.input;
+    const kb = typing ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
     ui.panel.style.setProperty("--kb", `${kb}px`);
-    ui.panel.style.setProperty("--vvh", `${vv.height}px`);
+    if (typing) ui.panel.style.setProperty("--vvh", `${vv.height}px`); else ui.panel.style.removeProperty("--vvh");
     if (window.scrollY) window.scrollTo(0, 0);
     scroll();
   }
@@ -270,7 +272,7 @@ export async function initChefWidget() {
   window.addEventListener("resize", scheduleFit);
   telegram?.onEvent?.("viewportChanged", scheduleFit);
   ui.input.addEventListener("focus", () => { setTimeout(fit, 50); setTimeout(fit, 350); });
-  ui.input.addEventListener("blur", () => setTimeout(fit, 100));
+  ui.input.addEventListener("blur", () => { fit(); setTimeout(fit, 100); setTimeout(fit, 400); });
 
   function open() {
     ui.panel.hidden = false;
