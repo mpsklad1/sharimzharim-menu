@@ -67,8 +67,22 @@ function sanitize(html) {
 }
 
 // Structured recipe → real table (ingredients for 1 and 2 portions), cost, steps, calories.
+// Inside the Mini App: a native Telegram message (Bot API 8.0) — the chat picker opens right in Telegram.
+async function shareViaTelegram(recipeId) {
+  if (!recipeId || !telegram?.initData || typeof telegram.shareMessage !== "function" || !telegram.isVersionAtLeast?.("8.0")) return null;
+  try {
+    const res = await fetch(`${API}/share/prepare`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId(), init_data: telegram.initData, recipe_id: recipeId }), signal: AbortSignal.timeout(8000) });
+    const data = res.ok ? await res.json() : null;
+    if (!data?.prepared_id) return null;
+    return await new Promise(resolve => telegram.shareMessage(data.prepared_id, sent => resolve(sent ? "shared" : "cancel")));
+  } catch { return null; }
+}
+
 async function shareRecipe(links, title) {
   const text = links.share_text || `${title} — рецепт от Шарим-Шефа #ШаримЖарим`;
+  const native = await shareViaTelegram(links.recipe_id);
+  if (native) return native;
   if (telegram?.openTelegramLink && telegram.initData) {
     // Share the site page: Telegram renders its preview (dish photo, facts); the page itself opens the bot.
     telegram.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url: links.share_url, text })}`);
