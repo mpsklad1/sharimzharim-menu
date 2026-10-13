@@ -349,8 +349,9 @@ export async function initChefWidget() {
   }
 
   function greet(intro) {
-    const voiceHint = (status.voice && voiceSupported() ? " Удобнее голосом? Нажмите 🎙 и просто скажите, что хотите приготовить." : "") + " Или пришлите фото холодильника 📷 — скажу, что из этого приготовить.";
-    bubble({ who: "chef", html: intro || ("Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Подскажу рецепт из того, что есть дома, посчитаю примерную стоимость и калории, помогу выбрать из нашего меню." + voiceHint) });
+    // Two short lines on a phone: what to do now, and the two quick ways in. Details come in the answers.
+    const ways = (status.voice && voiceSupported() ? "Можно голосом 🎙 или фото продуктов 📷." : "Можно прислать фото продуктов 📷.");
+    bubble({ who: "chef", html: intro || (`Привет! Я <b>Шарим-Шеф</b> 👨‍🍳 Напишите, что есть дома, — дам рецепт с ценой и калориями. ${ways}`) });
     const chips = el("div", "chef-actions chef-suggest");
     for (const text of (status.suggestions || FALLBACK_SUGGESTIONS)) {
       const b = el("button", "chef-chip", text);
