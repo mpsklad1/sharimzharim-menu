@@ -143,7 +143,8 @@ function recipeCard(r, links) {
   if (!links?.image_url) card.append(picBox);
   const table = el("table", "chef-table");
   const head = el("tr");
-  for (const label of ["Состав", "1 порц.", "2 порц."]) head.append(el("th", null, label));
+  const portions = Number(r.portions) || 2;  // explicit on cards since 13.10; older cards listed 2 portions
+  for (const label of ["Состав", "1 порц.", `${portions} порц.`]) head.append(el("th", null, label));
   table.append(head);
   for (const row of r.ingredients || []) {
     const tr = el("tr");
@@ -151,7 +152,8 @@ function recipeCard(r, links) {
     table.append(tr);
   }
   card.append(table);
-  if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты: ~${r.cost.min}–${r.cost.max} ₽ на ${r.cost.portions} порции (цены «${r.cost.store}», примерно)`));
+  const portionsWord = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "порция" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "порции" : "порций"}`;
+  if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты: ~${r.cost.min}–${r.cost.max} ₽ на ${portionsWord(Number(r.cost.portions) || 2)} (цены «${r.cost.store}», примерно)`));
   card.append(el("h5", null, "Приготовление"));  // time and difficulty are in the facts strip
   const ol = el("ol");
   for (const step of r.steps || []) ol.append(el("li", null, step));
