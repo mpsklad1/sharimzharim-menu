@@ -104,3 +104,6 @@ body.modal-open .chef-panel { display: none; }
 @keyframes chef-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 @keyframes chef-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chef-fab-figure, .chef-fab-figure img, .chef-panel, .chef-fab-bubble, .chef-dots i, .chef-voice-avatar img, .chef-voice-ring, .chef-mic-pulse { animation: none; } }
+.chef-tick { cursor: pointer; display: inline; padding: 2px 0; }
+.chef-ticked { color: var(--muted, #777); text-decoration: line-through; }
+

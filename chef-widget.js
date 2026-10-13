@@ -280,19 +280,29 @@ export async function initChefWidget() {
     row.append(body);
     const isList = entry.kind === "shop" && typeof entry.html === "string" && entry.html.includes("☐");
     if (isList) {
-      // Tap a line to tick it off while shopping; the state survives reopening the chat.
+      // Each «☐ item» line is its own element: a tap ticks exactly that line (the list used to be one text
+      // node, so any tap ticked the first unticked item). Ticked lines are struck through; state persists.
+      for (const node of [...body.childNodes]) {
+        if (node.nodeType !== Node.TEXT_NODE || !/[☐☑]/.test(node.textContent)) continue;
+        const frag = document.createDocumentFragment();
+        node.textContent.split("\n").forEach((line, i, all) => {
+          if (/^[☐☑] /.test(line)) {
+            const item = el("span", "chef-tick" + (line.startsWith("☑") ? " chef-ticked" : ""), line);
+            item.setAttribute("role", "checkbox"); item.setAttribute("aria-checked", String(line.startsWith("☑")));
+            frag.append(item);
+          } else frag.append(document.createTextNode(line));
+          if (i < all.length - 1) frag.append(document.createTextNode("\n"));
+        });
+        node.replaceWith(frag);
+      }
       body.addEventListener("click", event => {
-        if (event.target.closest("button")) return;
-        const text = body.innerText;
-        if (!text) return;
-        const range = document.caretRangeFromPoint?.(event.clientX, event.clientY);
-        const node = range?.startContainer;
-        if (!node || node.nodeType !== Node.TEXT_NODE) return;
-        const line = node.textContent;
-        const mark = line.includes("☐") ? ["☐", "☑"] : line.includes("☑") ? ["☑", "☐"] : null;
-        if (!mark) return;
-        node.textContent = line.replace(mark[0], mark[1]);
-        entry.html = body.innerHTML;
+        const item = event.target.closest(".chef-tick");
+        if (!item) return;
+        const ticked = !item.classList.contains("chef-ticked");
+        item.classList.toggle("chef-ticked", ticked);
+        item.setAttribute("aria-checked", String(ticked));
+        item.textContent = (ticked ? "☑" : "☐") + item.textContent.slice(1);
+        entry.html = body.innerHTML.replace(/<span class="chef-tick[^"]*"[^>]*>([^<]*)<\/span>/g, "$1");
         persist();
       });
     }
