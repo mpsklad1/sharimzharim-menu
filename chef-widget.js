@@ -15,7 +15,17 @@ const HINT_KEY = "sharim-chef-hint";
 const SAVED_KEY = "sharim-chef-recipes";
 
 // Recipes the visitor received, kept in this browser (no account needed).
-function savedRecipes() { try { return JSON.parse(store.get("localStorage", SAVED_KEY) || "[]"); } catch { return []; } }
+function savedRecipes() {
+  // Lists saved before the dedup shipped still hold twins — keep the first (newest) of each title on every read.
+  try {
+    const seen = new Set();
+    return JSON.parse(store.get("localStorage", SAVED_KEY) || "[]").filter(r => {
+      const key = (r.title || "").trim().toLowerCase();
+      if (!r.id || seen.has(key)) return false;
+      seen.add(key); return true;
+    });
+  } catch { return []; }
+}
 function rememberRecipe(entry) {
   if (!entry.recipe || !entry.links?.recipe_id) return;
   // Same dish asked twice yields two cards with one title — keep the newest, the list must read as distinct dishes.
