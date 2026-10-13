@@ -106,4 +106,6 @@ body.modal-open .chef-panel { display: none; }
 @media (prefers-reduced-motion: reduce) { .chef-fab-figure, .chef-fab-figure img, .chef-panel, .chef-fab-bubble, .chef-dots i, .chef-voice-avatar img, .chef-voice-ring, .chef-mic-pulse { animation: none; } }
 .chef-tick { cursor: pointer; display: inline; padding: 2px 0; }
 .chef-ticked { color: var(--muted, #777); text-decoration: line-through; }
+.chef-tell-box { margin: 0 0 8px; }
+.chef-tell-box a.chef-chip { text-decoration: none; text-align: center; }
 

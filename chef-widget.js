@@ -393,9 +393,25 @@ export async function initChefWidget() {
     tell.type = "button";
     tell.addEventListener("click", async () => {
       const text = "Шарим-Шеф: пишешь, что есть в холодильнике — получаешь рецепт с ценой продуктов и калориями. Бесплатно.";
-      const result = await shareRecipe({ share_url: `${location.origin}/`, tg_url: "https://t.me/SharimZharimbot?start=chef", share_text: text }, "Шарим-Шеф");
-      if (result === "copied") { tell.textContent = "Ссылка скопирована ✓"; setTimeout(() => { tell.textContent = "📣 Рассказать друзьям о Шефе"; }, 2500); }
-      if (result === "fail") window.open(`https://t.me/share/url?${new URLSearchParams({ url: "https://t.me/SharimZharimbot?start=chef", text })}`, "_blank", "noopener");
+      const url = "https://t.me/SharimZharimbot?start=chef";
+      const result = await shareRecipe({ share_url: `${location.origin}/`, tg_url: url, share_text: text }, "Шарим-Шеф");
+      if (result === "tg" || result === "shared" || result === "cancel") return;
+      // No share sheet (desktop, some WebViews): the chip silently did nothing. Show where to send it instead.
+      if (chips.nextElementSibling?.classList.contains("chef-share-box")) return;
+      const box = el("div", "chef-share-box chef-tell-box");
+      box.append(el("span", "chef-saved-label", result === "copied" ? "Ссылка скопирована ✓ — или отправьте:" : "Отправьте друзьям:"));
+      const links = [["Telegram", `https://t.me/share/url?${new URLSearchParams({ url, text })}`],
+                     ["WhatsApp", `https://wa.me/?${new URLSearchParams({ text: `${text} ${url}` })}`]];
+      for (const [label, href] of links) {
+        const a = el("a", "chef-chip", `Отправить в ${label}`); a.href = href; a.target = "_blank"; a.rel = "noopener";
+        box.append(a);
+      }
+      const field = el("input", "chef-share-url"); field.readOnly = true; field.value = url;
+      field.addEventListener("focus", () => field.select());
+      box.append(field);
+      tell.remove();
+      chips.after(box);
+      scroll();
     });
     chips.append(tell);
     ui.log.append(chips);
