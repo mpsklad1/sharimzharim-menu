@@ -139,7 +139,7 @@ function recipeCard(r, links) {
     table.append(tr);
   }
   card.append(table);
-  if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты в «${r.cost.store}»: ~${r.cost.min}–${r.cost.max} ₽ на ${r.cost.portions} порции`));
+  if (r.cost) card.append(el("p", "chef-recipe-line", `💸 Продукты: ~${r.cost.min}–${r.cost.max} ₽ на ${r.cost.portions} порции (цены «${r.cost.store}», примерно)`));
   card.append(el("h5", null, "Приготовление"));  // time and difficulty are in the facts strip
   const ol = el("ol");
   for (const step of r.steps || []) ol.append(el("li", null, step));

@@ -2,7 +2,7 @@ import { imageFor } from "./menu-data.js";
 import { MenuAccount, API_BASE } from "./account.js?v=20261008-password-auth";
 import { createAccountAuth } from "./auth-ui.js?v=20261008-password-auth";
 import { createReviews } from "./reviews.js?v=20261008-password-auth";
-import { initChefWidget } from "./chef-widget.js?v=20261012-sharemsg";
+import { initChefWidget } from "./chef-widget.js?v=20261013-costline";
 
 // No separate local catalog: website and Mini App read the same database.
 let categories = [];
