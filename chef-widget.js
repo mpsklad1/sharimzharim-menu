@@ -375,6 +375,13 @@ export async function initChefWidget() {
       } else b.addEventListener("click", () => ask({ action: action.action, recipe_id: rid }, action.text));
       extra.append(b);
     }
+    if (entry.who === "chef" && entry.recipe && (entry.buttons || []).length) {
+      // «Не то» is the most common next step after a card: ask for another dish from the same products, in context.
+      const other = el("button", "chef-chip", "Другой вариант");
+      other.type = "button";
+      other.addEventListener("click", () => ask({ message: `Предложи другой вариант вместо «${entry.recipe.title}» из тех же продуктов`, recipe_id: entry.links?.recipe_id || undefined }, "Другой вариант"));
+      extra.append(other);
+    }
     if (extra.childElementCount) row.append(extra);
     if (!existing) { if (before && before.parentNode === ui.log) ui.log.insertBefore(row, before); else ui.log.append(row); }
     rememberRecipe(entry);
