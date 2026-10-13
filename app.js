@@ -128,7 +128,7 @@ function renderProductCards(items) {
       <p class="product-weight">${safe(product.weight)}</p>
       ${reviewSummaryButton(product, "product-card-reviews")}
       <div class="product-bottom">
-        <span class="product-price">${product.id === 30 ? "от " + currency(Math.min(product.price,...product.variants.map(v=>v.price))) : currency(product.price)}</span>
+        <span class="product-price${product.price > 0 ? "" : " product-price-none"}">${product.price > 0 ? (product.id === 30 ? "от " + currency(Math.min(product.price,...product.variants.map(v=>v.price))) : currency(product.price)) : "цена в кафе"}</span>
         <button type="button" class="product-add" data-open="${product.id}" aria-label="Настроить ${safe(product.name)}"><span class="icon icon-plus" aria-hidden="true"></span></button>
       </div>
     </article>`).join("");

@@ -240,3 +240,4 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 45%); }
   html { scroll-behavior: auto; }
   .toast { transition: none; }
 }
+.product-price-none { color: #777; font-size: 13px; font-weight: 500; }
