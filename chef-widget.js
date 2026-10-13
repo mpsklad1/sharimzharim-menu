@@ -349,8 +349,26 @@ export async function initChefWidget() {
     for (const action of entry.buttons || []) {
       const b = el("button", "chef-chip", action.text);
       b.type = "button";
+      const rid = entry.links?.recipe_id || undefined;
+      const names = (entry.recipe?.ingredients || []).map(i => (i.name || "").trim()).filter(Boolean).slice(0, 8);
       // recipe_id lets the server rebuild the card after a restart instead of «не помню, о каком рецепте речь»
-      b.addEventListener("click", () => ask({ action: action.action, recipe_id: entry.links?.recipe_id || undefined }, action.text));
+      if (action.action === "swap" && names.length) {
+        // Usually one product is missing: pick it, and the Chef answers about that one instead of a wall of six swaps.
+        b.addEventListener("click", () => {
+          const pick = el("div", "chef-actions chef-swap-pick");
+          pick.append(el("span", "chef-saved-label", "Чего нет?"));
+          for (const name of names) {
+            const c = el("button", "chef-chip", name); c.type = "button";
+            c.addEventListener("click", () => { pick.remove(); ask({ message: `Чем заменить «${name}» в этом рецепте?`, recipe_id: rid }, `Нет: ${name}`); });
+            pick.append(c);
+          }
+          const all = el("button", "chef-chip", "Все замены сразу"); all.type = "button";
+          all.addEventListener("click", () => { pick.remove(); ask({ action: "swap", recipe_id: rid }, action.text); });
+          pick.append(all);
+          b.replaceWith(pick);
+          scroll();
+        });
+      } else b.addEventListener("click", () => ask({ action: action.action, recipe_id: rid }, action.text));
       extra.append(b);
     }
     if (extra.childElementCount) row.append(extra);
