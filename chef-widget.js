@@ -166,20 +166,24 @@ function recipeCard(r, links) {
       const dishBtn = card.querySelector(".chef-chip-dish");
       if (!links.image_url && dishBtn && !dishBtn.disabled) dishBtn.click();
       const result = await shareRecipe(links, r.title);
+      if (result === "tg" || result === "shared" || result === "cancel") return;
+      // No share sheet (desktop, some WebViews): give the two places people actually send recipes, plus the link.
       if (result === "copied") { share.textContent = "Ссылка скопирована ✓"; setTimeout(() => { share.textContent = "Поделиться рецептом"; }, 2500); }
-      if (result === "fail") {
-        // No share sheet and no clipboard (some WebViews): show the link itself, selected.
-        let box = card.querySelector(".chef-share-box");
-        if (!box) {
-          box = el("div", "chef-share-box");
-          const field = el("input", "chef-share-url"); field.readOnly = true; field.value = links.share_url;
-          field.addEventListener("click", () => field.select());
-          box.append(field, el("small", null, "Ссылка выделена — скопируйте и отправьте другу"));
-          card.append(box);
+      if (!card.querySelector(".chef-share-box")) {
+        const box = el("div", "chef-share-box chef-tell-box");
+        const text = links.share_text || `${r.title} — рецепт от Шарим-Шефа #ШаримЖарим`;
+        const targets = [["Telegram", `https://t.me/share/url?${new URLSearchParams({ url: links.share_url, text })}`],
+                         ["WhatsApp", `https://wa.me/?${new URLSearchParams({ text: `${text} ${links.share_url}` })}`]];
+        for (const [label, href] of targets) {
+          const a = el("a", "chef-chip", `Отправить в ${label}`); a.href = href; a.target = "_blank"; a.rel = "noopener";
+          box.append(a);
         }
-        const field = box.querySelector("input"); field.focus(); field.select();
-        try { document.execCommand("copy"); } catch { /* ok */ }
+        const field = el("input", "chef-share-url"); field.readOnly = true; field.value = links.share_url;
+        field.addEventListener("focus", () => field.select());
+        box.append(field);
+        card.append(box);
       }
+      if (result === "fail") { const field = card.querySelector(".chef-share-url"); field.focus(); field.select(); try { document.execCommand("copy"); } catch { /* ok */ } }
     });
     card.append(share);
   }
