@@ -341,7 +341,7 @@ export async function initChefWidget() {
       extra.append(b);
     }
     (entry.options || []).forEach((name, index) => {
-      const b = el("button", "chef-chip chef-chip-option", `${index + 1}. ${name}`);
+      const b = el("button", "chef-chip chef-chip-option", name);  // numbers matter only in Telegram, where one can type «2»
       b.type = "button";
       b.addEventListener("click", () => ask({ pick: index, option: name }, `Рецепт: ${name}`));
       extra.append(b);
