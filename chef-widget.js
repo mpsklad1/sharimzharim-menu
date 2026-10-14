@@ -708,7 +708,9 @@ export async function initChefWidget() {
   if (!store.get("localStorage", HINT_KEY)) {
     // First-time visitors see a concrete hook for the current meal (Moscow time), not a generic «спроси».
     const hourMsk = (new Date().getUTCHours() + 3) % 24;
-    ui.bubble.textContent = hourMsk < 11 ? "Что на завтрак? Спроси Шефа" : hourMsk < 16 ? "Что на обед? Спроси Шефа" : "Что на ужин? Спроси Шефа";
+    // Say what the Chef gives, not just «ask»: a meal out of what is already at home.
+    const meal = hourMsk < 11 ? "завтрак" : hourMsk < 16 ? "обед" : "ужин";
+    ui.bubble.textContent = `Что на ${meal} из того, что дома?`;
     setTimeout(() => { if (ui.panel.hidden) ui.bubble.hidden = false; }, 3500);
     setTimeout(() => { ui.bubble.hidden = true; }, 11500);
   }
