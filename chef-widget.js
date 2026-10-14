@@ -713,5 +713,15 @@ export async function initChefWidget() {
     ui.bubble.textContent = `Что на ${meal} из того, что дома?`;
     setTimeout(() => { if (ui.panel.hidden) ui.bubble.hidden = false; }, 3500);
     setTimeout(() => { ui.bubble.hidden = true; }, 11500);
+    // The first hint fires before people browse; one more nudge once they have scrolled through the menu.
+    const nudge = () => {
+      if (window.scrollY < 700 || Date.now() - started < 15000) return;  // past the first dishes
+      window.removeEventListener("scroll", nudge);
+      if (!ui.panel.hidden || store.get("localStorage", HINT_KEY)) return;
+      ui.bubble.hidden = false;
+      setTimeout(() => { ui.bubble.hidden = true; }, 7000);
+    };
+    const started = Date.now();
+    window.addEventListener("scroll", nudge, { passive: true });
   }
 }
