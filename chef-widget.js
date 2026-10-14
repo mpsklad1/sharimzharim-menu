@@ -558,6 +558,12 @@ export async function initChefWidget() {
     fit();
     ui.bubble.hidden = true;
     store.set("localStorage", HINT_KEY, "1");
+    // Funnel counter for the owner's evening report: one mark per page load, never blocks the chat.
+    if (!open.counted) {
+      open.counted = true;
+      fetch(`${API}/opened`, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ session_id: sessionId() }) }).catch(() => {});
+    }
     if (!ui.log.childElementCount) { history.length ? history.forEach(entry => bubble(entry)) : (sharedRecipeId() ? greetWithShared(sharedRecipeId()) : greet()); }
     if (!matchMedia("(pointer: coarse)").matches) ui.input.focus();
     scroll();
@@ -705,23 +711,5 @@ export async function initChefWidget() {
   // Deep links for posts and QR codes: sharimzharim.pro/#chef and the Mini App start_param «chef» open the chat at once.
   if (location.hash === "#chef" || telegram?.initDataUnsafe?.start_param === "chef") setTimeout(open, 500);
 
-  if (!store.get("localStorage", HINT_KEY)) {
-    // First-time visitors see a concrete hook for the current meal (Moscow time), not a generic «спроси».
-    const hourMsk = (new Date().getUTCHours() + 3) % 24;
-    // Say what the Chef gives, not just «ask»: a meal out of what is already at home.
-    const meal = hourMsk < 11 ? "завтрак" : hourMsk < 16 ? "обед" : "ужин";
-    ui.bubble.textContent = `Что на ${meal} из того, что дома?`;
-    setTimeout(() => { if (ui.panel.hidden) ui.bubble.hidden = false; }, 3500);
-    setTimeout(() => { ui.bubble.hidden = true; }, 11500);
-    // The first hint fires before people browse; one more nudge once they have scrolled through the menu.
-    const nudge = () => {
-      if (window.scrollY < 700 || Date.now() - started < 15000) return;  // past the first dishes
-      window.removeEventListener("scroll", nudge);
-      if (!ui.panel.hidden || store.get("localStorage", HINT_KEY)) return;
-      ui.bubble.hidden = false;
-      setTimeout(() => { ui.bubble.hidden = true; }, 7000);
-    };
-    const started = Date.now();
-    window.addEventListener("scroll", nudge, { passive: true });
-  }
+  // The mascot hint bubble was removed on the owner's request (14.10): the mascot alone invites the tap.
 }
