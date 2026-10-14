@@ -108,3 +108,5 @@ body.modal-open .chef-panel { display: none; }
 .chef-ticked { color: var(--muted, #777); text-decoration: line-through; }
 .chef-tell-box { margin: 0 0 8px; }
 .chef-tell-box a.chef-chip { text-decoration: none; text-align: center; }
+/* 14.10 owner: the Chef stays only in the Telegram bot — mascot button hidden on the menu screen. */
+.chef-fab { display: none !important; }
