@@ -2,7 +2,7 @@ import { imageFor } from "./menu-data.js";
 import { MenuAccount, API_BASE } from "./account.js?v=20261008-password-auth";
 import { createAccountAuth } from "./auth-ui.js?v=20261008-password-auth";
 import { createReviews } from "./reviews.js?v=20261008-password-auth";
-import { initChefWidget } from "./chef-widget.js?v=20261015-peek";
+// 15.10 owner: the Chef lives only in the Telegram bot — the site/Mini App menu no longer loads the chat widget.
 
 // No separate local catalog: website and Mini App read the same database.
 let categories = [];
@@ -759,4 +759,3 @@ if (wantedProduct) {
   };
   tryOpen();
 }
-initChefWidget();
