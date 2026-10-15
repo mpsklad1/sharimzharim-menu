@@ -241,3 +241,5 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 45%); }
   .toast { transition: none; }
 }
 .product-price-none { color: #777; font-size: 13px; font-weight: 500; }
+/* 15.10 owner: constructor hidden for now — the builder code stays, only its entry is off. */
+#builder-entry { display: none !important; }

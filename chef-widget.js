@@ -734,6 +734,20 @@ export async function initChefWidget() {
     setTimeout(() => scene.classList.add("is-talking"), 1000);
     setTimeout(() => scene.classList.remove("is-talking", "is-waving"), 3900);
     setTimeout(() => scene.classList.add("is-leaving"), 4100);
-    setTimeout(() => scene.remove(), 5300);
+    setTimeout(() => { scene.remove(); peek(); }, 5300);
+  } else if (!document.body.classList.contains("recipe-page")) peek();
+
+  // After the greeting the Chef peeks out from the right edge (half a small head); a tap calls him back.
+  function peek() {
+    if (document.querySelector(".chef-peek")) return;
+    const head = el("button", "chef-peek");
+    head.type = "button";
+    head.setAttribute("aria-label", "Позвать ШаримЖарим Шефа");
+    head.innerHTML = `<img src="${new URL("./assets/mascot-head-256.webp", import.meta.url).href}" alt="" width="64" height="64">`;
+    head.addEventListener("click", () => {
+      head.classList.add("is-called");
+      setTimeout(() => { head.classList.remove("is-called"); open(); }, 380);
+    });
+    document.body.append(head);
   }
 }
