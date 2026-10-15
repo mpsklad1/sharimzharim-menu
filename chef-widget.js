@@ -722,7 +722,7 @@ export async function initChefWidget() {
     store.set("sessionStorage", GREETED_KEY, "1");
     const scene = el("div", "chef-scene");
     scene.setAttribute("aria-hidden", "true");
-    scene.innerHTML = `<div class="chef-scene-say">Привет! Я Шарим-Шеф 👋<br><small>Подскажу, что приготовить</small></div>
+    scene.innerHTML = `<div class="chef-scene-say">Привет! Я ШаримЖарим Шеф 👋<br><small>Подскажу, что приготовить</small></div>
       <div class="chef-scene-body"><img class="chef-scene-idle" src="${new URL("./assets/chef-idle.webp", import.meta.url).href}" alt="">
       <img class="chef-scene-wave-a" src="${new URL("./assets/chef-wave-a.webp", import.meta.url).href}" alt="">
       <img class="chef-scene-wave-b" src="${new URL("./assets/chef-wave-b.webp", import.meta.url).href}" alt=""></div>`;

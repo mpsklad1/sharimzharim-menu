@@ -117,8 +117,8 @@ body.modal-open .chef-panel { display: none; }
 .chef-scene.is-waving:not(.no-wave) .chef-scene-wave-a { animation: chef-frame-a .5s steps(1) infinite; }
 .chef-scene.is-waving:not(.no-wave) .chef-scene-wave-b { animation: chef-frame-b .5s steps(1) infinite; }
 .chef-scene.no-wave.is-waving .chef-scene-body { animation: chef-sway .5s ease-in-out infinite alternate; }
-.chef-scene-say { position: absolute; right: 46px; top: -14px; width: max-content; max-width: min(250px, calc(100vw - 70px)); white-space: nowrap; padding: 8px 12px; border-radius: 18px 18px 4px 18px; background: var(--white, #fff); color: var(--ink, #111); font-size: 14px; font-weight: 800; line-height: 1.25; box-shadow: 0 8px 22px #0002; opacity: 0; scale: .6; transform-origin: 100% 100%; transition: opacity .2s ease, scale .35s cubic-bezier(.3,1.6,.5,1); }
-.chef-scene-say small { font-weight: 600; font-size: 13px; color: #666; }
+.chef-scene-say { position: absolute; right: 44px; top: -4px; width: max-content; max-width: min(220px, calc(100vw - 66px)); white-space: nowrap; padding: 6px 10px; border-radius: 14px 14px 4px 14px; background: var(--white, #fff); color: var(--ink, #111); font-size: 12px; font-weight: 800; line-height: 1.25; box-shadow: 0 8px 22px #0002; opacity: 0; scale: .6; transform-origin: 100% 100%; transition: opacity .2s ease, scale .35s cubic-bezier(.3,1.6,.5,1); }
+.chef-scene-say small { font-weight: 600; font-size: 11px; color: #666; }
 .chef-scene.is-talking .chef-scene-say { opacity: 1; scale: 1; }
 .chef-scene.is-leaving { animation: chef-hop-out 1.1s cubic-bezier(.45,-.35,.6,.6) forwards; }
 @keyframes chef-walk-in { 0% { translate: 130% 0; } 70% { translate: -6% 0; } 85% { translate: 2% 0; } 100% { translate: 0 0; } }
