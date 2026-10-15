@@ -711,5 +711,29 @@ export async function initChefWidget() {
   // Deep links for posts and QR codes: sharimzharim.pro/#chef and the Mini App start_param «chef» open the chat at once.
   if (location.hash === "#chef" || telegram?.initDataUnsafe?.start_param === "chef") setTimeout(open, 500);
 
-  // The mascot hint bubble was removed on the owner's request (14.10): the mascot alone invites the tap.
+  // 15.10 owner: the mascot is not a permanent button. It rises, says hello, then jumps off the screen;
+  // once per browser session, so reloads and menu navigation do not repeat the show.
+  // 15.10 owner: no permanent round button. Once per visit a cartoon Chef walks in from the right edge,
+  // waves (two frames), says hello and hops back off the screen. The Chef itself lives in the Telegram bot.
+  ui.fab.style.display = "none";
+  const GREETED_KEY = "sharim-chef-greeted";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!store.get("sessionStorage", GREETED_KEY) && !calm && !document.body.classList.contains("recipe-page") && ui.panel.hidden) {
+    store.set("sessionStorage", GREETED_KEY, "1");
+    const scene = el("div", "chef-scene");
+    scene.setAttribute("aria-hidden", "true");
+    scene.innerHTML = `<div class="chef-scene-say">Привет! Я Шарим-Шеф 👋<br><small>Подскажу, что приготовить</small></div>
+      <div class="chef-scene-body"><img class="chef-scene-idle" src="${new URL("./assets/chef-idle.webp", import.meta.url).href}" alt="">
+      <img class="chef-scene-wave-a" src="${new URL("./assets/chef-wave-a.webp", import.meta.url).href}" alt="">
+      <img class="chef-scene-wave-b" src="${new URL("./assets/chef-wave-b.webp", import.meta.url).href}" alt=""></div>`;
+    document.body.append(scene);
+    for (const frame of scene.querySelectorAll(".chef-scene-wave-a, .chef-scene-wave-b")) {
+      frame.addEventListener("error", () => scene.classList.add("no-wave"));  // missing frame → body sway instead
+    }
+    setTimeout(() => scene.classList.add("is-waving"), 900);
+    setTimeout(() => scene.classList.add("is-talking"), 1000);
+    setTimeout(() => scene.classList.remove("is-talking", "is-waving"), 3900);
+    setTimeout(() => scene.classList.add("is-leaving"), 4100);
+    setTimeout(() => scene.remove(), 5300);
+  }
 }

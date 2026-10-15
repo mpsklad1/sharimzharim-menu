@@ -108,5 +108,22 @@ body.modal-open .chef-panel { display: none; }
 .chef-ticked { color: var(--muted, #777); text-decoration: line-through; }
 .chef-tell-box { margin: 0 0 8px; }
 .chef-tell-box a.chef-chip { text-decoration: none; text-align: center; }
-/* 14.10 owner: the Chef stays only in the Telegram bot — mascot button hidden on the menu screen. */
-.chef-fab { display: none !important; }
+/* 15.10 owner: cartoon greeting instead of a round button — walks in, waves, talks, hops away. */
+.chef-scene { position: fixed; z-index: 21; right: max(6px, calc((100vw - 720px) / 2 + 6px)); bottom: max(0px, env(safe-area-inset-bottom)); width: 150px; pointer-events: none; animation: chef-walk-in .9s cubic-bezier(.25,.9,.35,1.15) both; }
+.chef-scene-body { position: relative; animation: chef-bob .3s ease-in-out 3 alternate; transform-origin: 50% 100%; }
+.chef-scene-body img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px #0003); }
+.chef-scene-wave-a, .chef-scene-wave-b { position: absolute; inset: 0; opacity: 0; }
+.chef-scene.is-waving:not(.no-wave) .chef-scene-idle { opacity: 0; }
+.chef-scene.is-waving:not(.no-wave) .chef-scene-wave-a { animation: chef-frame-a .5s steps(1) infinite; }
+.chef-scene.is-waving:not(.no-wave) .chef-scene-wave-b { animation: chef-frame-b .5s steps(1) infinite; }
+.chef-scene.no-wave.is-waving .chef-scene-body { animation: chef-sway .5s ease-in-out infinite alternate; }
+.chef-scene-say { position: absolute; right: 124px; top: 4px; width: max-content; max-width: min(250px, calc(100vw - 136px)); white-space: nowrap; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--white, #fff); color: var(--ink, #111); font-size: 15px; font-weight: 800; line-height: 1.25; box-shadow: 0 8px 22px #0002; opacity: 0; scale: .6; transform-origin: 100% 100%; transition: opacity .2s ease, scale .35s cubic-bezier(.3,1.6,.5,1); }
+.chef-scene-say small { font-weight: 600; font-size: 13px; color: #666; }
+.chef-scene.is-talking .chef-scene-say { opacity: 1; scale: 1; }
+.chef-scene.is-leaving { animation: chef-hop-out 1.1s cubic-bezier(.45,-.35,.6,.6) forwards; }
+@keyframes chef-walk-in { 0% { translate: 130% 0; } 70% { translate: -6% 0; } 85% { translate: 2% 0; } 100% { translate: 0 0; } }
+@keyframes chef-bob { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-10px) scaleY(1.03); } }
+@keyframes chef-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes chef-frame-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes chef-frame-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes chef-hop-out { 0% { translate: 0 0; scale: 1 1; } 18% { translate: 0 6px; scale: 1.05 .92; } 45% { translate: 20% -90px; scale: .97 1.05; } 100% { translate: 160% -40px; scale: 1 1; rotate: 14deg; } }
