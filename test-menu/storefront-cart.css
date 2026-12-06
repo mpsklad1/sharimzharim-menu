@@ -1,0 +1,55 @@
+body.sf-cart-open,body.sf-checkout-open{background:var(--sf-bg);color:var(--sf-ink)}
+body.sf-cart-open main,body.sf-checkout-open main{display:none}
+#sf-order[hidden]{display:none}
+#sf-order,.sf-order-sheet{color:var(--sf-ink);font-family:inherit}
+#sf-order{display:block;margin:0 auto;width:min(100%,760px);padding:16px 16px 172px}
+#sf-order h1,#sf-order h2,#sf-order h3,.sf-order-sheet h2{margin:0;line-height:1.18;font-family:inherit;font-weight:800;color:var(--sf-ink)}
+#sf-order h1{font-size:clamp(23px,4vw,32px)}#sf-order h2,.sf-order-sheet h2{font-size:17px}#sf-order h3{font-size:16px}
+#sf-order button,.sf-order-sheet button{font-family:inherit;cursor:pointer;line-height:1.2;border:0}
+#sf-order button:focus-visible,.sf-order-sheet button:focus-visible,#sf-order summary:focus-visible{outline:3px solid var(--sf-focus);outline-offset:2px}
+.sf-order-heading,.sf-order-item-foot,.sf-order-amount,.sf-order-sheethead,.sf-order-pay-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sf-order-heading{min-height:48px;margin:0 0 12px}
+#sf-order .sf-order-clear,#sf-order .sf-order-back,.sf-order-x,#sf-order .sf-order-delete{background:transparent;color:var(--sf-muted);padding:8px;font-weight:600}
+.sf-order-back,.sf-order-x{font-size:24px}.sf-order-heading:has(.sf-order-back){justify-content:flex-start}
+#sf-order .sf-order-place,.sf-order-item,.sf-order-card,.sf-order-amount{background:var(--sf-surface);border-radius:18px;box-shadow:0 1px 2px #0004;color:var(--sf-ink);margin:0 0 12px}
+#sf-order .sf-order-place{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;width:100%}
+.sf-order-place>span:last-child{margin-left:auto;font-size:24px}.sf-order-place-icon{padding:10px;font-size:22px;border-radius:12px;background:var(--sf-sand)}
+.sf-order-place strong,.sf-order-place small,.sf-order-item-body small{display:block;margin:3px 0}
+.sf-order-place small,.sf-order-item-body small{font-size:13px;color:var(--sf-muted)}
+#sf-order .sf-order-item{display:grid;position:relative;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start;border:0;padding:11px}
+.sf-order-item:has(>.sf-order-item-body:first-child){grid-template-columns:1fr!important}
+.sf-order-item>img,.sf-order-rec img{object-fit:cover;border-radius:12px;width:72px;height:72px}
+.sf-order-item-body h3{padding-right:24px}
+#sf-order .sf-order-delete{position:absolute;right:3px;top:3px;font-size:19px}
+#sf-order button.sf-order-edit{padding:5px 0;background:transparent;color:var(--sf-accent);font-size:13px;text-decoration:underline}
+#sf-order .sf-order-edit:has(+ .sf-order-edit){margin-inline-end:12px}
+.sf-order-item-foot{margin-top:8px;flex-wrap:wrap}.sf-order-item-foot>strong{margin-left:auto}
+.sf-order-quantity{display:inline-flex;align-items:center;gap:6px;background:var(--sf-sand);border-radius:50px;padding:0 4px}
+#sf-order .sf-order-quantity button{background:transparent;color:var(--sf-ink);font-size:20px;padding:4px;width:38px;height:40px}
+.sf-order-quantity output{font-weight:700}
+.sf-order-card,.sf-order-amount{padding:16px}.sf-order-card h2{margin-bottom:12px!important}
+.sf-order-card p,.sf-order-sheet p{margin:10px 0;line-height:1.4}
+.sf-order-recs{margin:15px 0 20px!important}.sf-order-tray{display:flex;overflow-x:auto;gap:8px;padding:10px 0}
+#sf-order .sf-order-rec{flex:0 0 126px;background:var(--sf-surface);color:var(--sf-ink);display:flex;flex-direction:column;align-items:flex-start;gap:4px;position:relative;padding:10px 10px 12px;border-radius:14px;text-align:left;font-size:13px}
+.sf-order-rec b{margin-top:auto}.sf-order-rec small{color:var(--sf-muted)}.sf-order-rec img{width:64px;height:64px;align-self:center}
+.sf-order-rec span{position:absolute;bottom:9px;right:9px;background:var(--sf-accent);color:var(--sf-on-accent);width:25px;height:25px;text-align:center;border-radius:99px;line-height:25px}
+.sf-order-sticky{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(740px,calc(100% - 24px));z-index:6;background:var(--sf-panel);border-radius:18px;padding:12px;box-shadow:0 5px 22px #0008}
+.sf-checkout-open .sf-order-sticky{bottom:calc(10px + env(safe-area-inset-bottom))}
+#sf-order .sf-order-action,.sf-order-sheet .sf-order-action{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--sf-on-accent);background:var(--sf-accent);padding:14px 17px;border-radius:13px;font-weight:800;min-height:48px;width:100%}
+.sf-order-switch{display:flex;padding:4px;background:var(--sf-sand);border-radius:14px;gap:3px}
+#sf-order .sf-order-switch button{flex:1;background:transparent;color:var(--sf-muted);padding:12px 5px}.sf-order-switch button[aria-pressed=true]{background:var(--sf-selected)!important;color:var(--sf-accent)!important;border-radius:10px}
+.sf-order-card details{margin:0;border:0;background:transparent;padding:0}.sf-order-card details+details{border-top:1px solid var(--sf-line);margin-top:12px;padding-top:12px}
+.sf-order-card summary{cursor:pointer;font-weight:700;padding:6px 0}
+.sf-order-card label{display:block;color:var(--sf-muted);font-size:13px;margin:12px 0 0}
+.sf-order-card input,.sf-order-card textarea{display:block;width:100%;margin-top:3px;border:1px solid var(--sf-field-line);border-radius:10px;background:var(--sf-field);color:var(--sf-ink);font:inherit;font-size:16px;padding:11px}
+.sf-order-card textarea{min-height:72px}
+.sf-order-terms{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.35;margin:0 0 10px}
+#sf-order .sf-order-terms button{display:inline;background:none;color:var(--sf-accent);font-size:inherit;text-decoration:underline;padding:0}
+.sf-order-terms input{width:20px;height:20px;flex:none;accent-color:var(--sf-accent)}
+#sf-order .sf-order-total{padding:8px 0;text-align:left;color:var(--sf-ink);background:none;font-size:15px;min-width:86px}
+.sf-order-pay-actions .sf-order-action{flex:1;justify-content:center!important}
+.sf-order-sheet{background:var(--sf-panel);border:0;border-radius:20px;padding:20px;width:min(95%,450px)}
+.sf-order-sheet::backdrop{background:#050604ba}.sf-order-sheet .sf-order-amount{box-shadow:none;border-bottom:1px solid var(--sf-line);border-radius:0;padding:12px 0;margin:0}
+.sf-order-sheet .sf-order-secondary{color:var(--sf-ink);background:var(--sf-sand);margin:8px 0;width:100%}
+@media(max-width:640px){.sf-order-sheet{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0}}
+@media(min-width:851px){#sf-order{padding-bottom:134px}.sf-order-sticky{bottom:18px}}

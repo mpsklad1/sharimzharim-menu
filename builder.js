@@ -7,7 +7,7 @@ const money = value => `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
 const DRAFT_KEY = "sharimzharim-saladbar-draft-v1";
 
 export function createMealBuilder({dialog,entry,getProducts,onOrder,toast,telegram}) {
-  let kind = "burger", product = null, selected = new Set(), trigger = null, zoomed = false;
+  let kind = null, product = null, selected = new Set(), trigger = null, zoomed = false;
   const drafts = {burger:{base:"bun",ids:[]},shawarma:{base:"lavash",ids:[]}};
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
@@ -18,6 +18,7 @@ export function createMealBuilder({dialog,entry,getProducts,onOrder,toast,telegr
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const chosen = () => optionsFor(product).filter(o => selected.has(o[0]));
   function persist() {
+    if (!kind || !product) return;
     drafts[kind] = {base:product.builder_base,ids:[...selected]};
     try {localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));} catch {}
   }
@@ -30,26 +31,27 @@ export function createMealBuilder({dialog,entry,getProducts,onOrder,toast,telegr
     </button>`;
   }
   function render() {
-    const sauces = product.option_groups.filter(g => g.title === "Соусы");
-    const groups = product.option_groups.filter(g => g.title !== "Соусы");
-    const bases = basesFor(getProducts(),kind);
+    const hasKind = Boolean(kind && product);
+    const sauces = hasKind ? product.option_groups.filter(g => g.title === "Соусы") : [];
+    const groups = hasKind ? product.option_groups.filter(g => g.title !== "Соусы") : [];
+    const bases = hasKind ? basesFor(getProducts(),kind) : [];
     dialog.innerHTML = `<div class="sheet-layout salad-layout">
       <header class="sheet-header builder-header"><button type="button" class="icon-button" data-builder="close" aria-label="Вернуться в меню"><span class="icon icon-back" aria-hidden="true"></span></button><strong>#Шарим<span>Жарим</span></strong><span class="salad-header-caption">Твой рецепт</span></header>
       <p class="builder-feedback" role="alert" hidden></p>
       <div class="sheet-scroll builder-scroll">
         <div class="salad-welcome"><h1>Приготовь по-своему</h1></div>
         <div class="salad-categories" role="group" aria-label="Что приготовим">${[["burger","Бургер"],["shawarma","Шаурма"]].map(([id,label]) => `<button type="button" data-builder="kind" data-kind="${id}" aria-pressed="${kind === id}" ${basesFor(getProducts(),id).length ? "" : "disabled"}><span aria-hidden="true" class="salad-base-photo salad-category-photo" style="${categoryStyle(id)}"></span>${label}</button>`).join("")}</div>
-        <div class="salad-foundations" role="group" aria-label="${kind === "burger" ? "Основа бургера" : "Основа шаурмы"}">${FOUNDATIONS[kind].map(base => `<button type="button" data-builder="base" data-base="${base.id}" aria-pressed="${product.builder_base === base.id}" ${bases.some(p => p.builder_base === base.id) ? "" : "disabled"}><span class="salad-base-photo" aria-hidden="true" style="${foundationStyle(base.id)}"></span>${base.label}</button>`).join("")}</div>
+        ${hasKind ? `<div class="salad-foundations" role="group" aria-label="${kind === "burger" ? "Основа бургера" : "Основа шаурмы"}">${FOUNDATIONS[kind].map(base => `<button type="button" data-builder="base" data-base="${base.id}" aria-pressed="${product.builder_base === base.id}" ${bases.some(p => p.builder_base === base.id) ? "" : "disabled"}><span class="salad-base-photo" aria-hidden="true" style="${foundationStyle(base.id)}"></span>${base.label}</button>`).join("")}</div>
         <p class="salad-instruction">Нажимай на начинки, а соусы добавь в конце</p>
         <div class="salad-steel-bar" aria-label="Салат-бар">${groups.map((g,index) => `<section class="salad-section" aria-labelledby="salad-group-${index}"><div class="salad-section-title"><h2 id="salad-group-${index}">${safe(g.title)}</h2></div><div class="salad-pans">${g.options.map(o => optionButton(o,false)).join("")}</div></section>`).join("")}</div>
         <section class="salad-sauce-station" aria-labelledby="salad-sauce-title"><div class="salad-section-title"><h2 id="salad-sauce-title">Соусы</h2><span>Добавь в конце · Листай →</span></div><div class="salad-sauce-rack">${sauces.flatMap(g => g.options).map(o => optionButton(o,true)).join("")}</div></section>
         <section class="builder-recipe" id="salad-recipe"><div class="builder-recipe-heading"><h2>Твой состав</h2><button type="button" data-builder="reset" hidden>Очистить</button></div><p class="salad-base-name"></p><p class="builder-recipe-empty">Выбери начинку по вкусу</p><div class="builder-selected"></div></section>
-        <p class="builder-status" role="status" aria-live="polite"></p>
+        <p class="builder-status" role="status" aria-live="polite"></p>` : `<p class="salad-kind-hint">Сначала выбери, что приготовим</p>`}
       </div>
-      <div class="salad-dock ${zoomed ? "is-zoomed" : ""}"><button type="button" class="salad-preview" data-builder="zoom" aria-label="Рассмотреть блюдо" aria-expanded="${zoomed}" aria-controls="salad-food-canvas"></button><div class="salad-dock-copy"><strong class="salad-meal-title"></strong><button type="button" data-builder="recipe" class="salad-recipe-link">Выбери начинки</button><span class="salad-dock-subtitle"></span></div></div>
-      <footer class="sheet-footer builder-footer"><div><small>Итого</small><strong id="builder-price"></strong></div><button type="button" class="primary-button" data-builder="order" disabled>Заказать<span class="icon icon-promo-arrow" aria-hidden="true"></span></button></footer>
+      ${hasKind ? `<div class="salad-dock ${zoomed ? "is-zoomed" : ""}"><button type="button" class="salad-preview" data-builder="zoom" aria-label="Рассмотреть блюдо" aria-expanded="${zoomed}" aria-controls="salad-food-canvas"></button><div class="salad-dock-copy"><strong class="salad-meal-title"></strong><button type="button" data-builder="recipe" class="salad-recipe-link">Выбери начинки</button><span class="salad-dock-subtitle"></span></div></div>
+      <footer class="sheet-footer builder-footer"><div><small>Итого</small><strong id="builder-price"></strong></div><button type="button" class="primary-button" data-builder="order" disabled>Заказать<span class="icon icon-promo-arrow" aria-hidden="true"></span></button></footer>` : ""}
     </div>`;
-    update();
+    if (hasKind) update();
   }
   function foodLayer(index,top,height,z,extra="") {
     return `<span class="salad-food-layer" style="${layerStyle(index)}top:${top}px;height:${height}px;z-index:${z};${extra}"></span>`;
@@ -134,12 +136,13 @@ export function createMealBuilder({dialog,entry,getProducts,onOrder,toast,telegr
     animation.onfinish = settle; animation.oncancel = settle;
   }
   function open(nextKind,from) {
-    const bases = basesFor(getProducts(),nextKind);
-    if (!bases.length) {toast("Конструктор пока загружается. Попробуй ещё раз");return;}
-    kind = nextKind; trigger = from; zoomed = false;
-    product = bases.find(p => p.builder_base === drafts[kind].base) || bases[0];
-    selected = validSelection(product,drafts[kind].ids);
-    render(); dialog.showModal(); renderFood(); document.body.classList.add("modal-open");
+    const initialKind = nextKind === "burger" || nextKind === "shawarma" ? nextKind : null;
+    const bases = initialKind ? basesFor(getProducts(),initialKind) : [];
+    if (initialKind && !bases.length) {toast("Конструктор пока загружается. Попробуй ещё раз");return;}
+    kind = initialKind; trigger = from; zoomed = false;
+    product = kind ? bases.find(p => p.builder_base === drafts[kind].base) || bases[0] : null;
+    selected = product ? validSelection(product,drafts[kind].ids) : new Set();
+    render(); dialog.showModal(); if (product) renderFood(); document.body.classList.add("modal-open");
     telegram?.BackButton?.show?.(); telegram?.setHeaderColor?.("#161310"); telegram?.setBackgroundColor?.("#161310");
   }
   entry.hidden = !BUILDER_ENABLED;
